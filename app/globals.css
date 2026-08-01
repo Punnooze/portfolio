@@ -1,0 +1,386 @@
+@import 'tailwindcss';
+
+/*
+ * Tailwind speaks our palette. These map to the runtime tokens below, so a turn
+ * of the exposure dial re-colours every utility (bg-void, text-accent, …) too —
+ * no dark: variants anywhere in the codebase.
+ */
+@theme inline {
+  --color-void: var(--void);
+  --color-void2: var(--void2);
+  --color-panel: var(--panel);
+  --color-bone: var(--bone);
+  --color-accent: var(--accent);
+  --color-sig: var(--sig);
+  --color-olive: var(--olive);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+
+  --spacing-bar: var(--bar);
+  --spacing-strip: var(--strip);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   tokens · the exposure dial rewrites these seven values at runtime.
+   defaults are the "ember" stop so the first paint is already correct.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --void: #0a0705;
+  --void2: #100a07;
+  --panel: #160e09;
+  --bone: #f0e7da;
+  --accent: #d9532b;
+  --sig: #8c3a22;
+  --olive: #b9afa2;
+
+  --soft: color-mix(in srgb, var(--bone) 44%, transparent);
+  --line: color-mix(in srgb, var(--bone) 13%, transparent);
+
+  /* set by next/font in layout.tsx */
+  --sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bar: 46px;
+  --strip: 30px;
+  --rail: 1200px;
+  --spineX: 93px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding-bottom: var(--strip);
+  background: var(--void);
+  color: var(--bone);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* surfaces carrying a token need their own transition, or a dial turn reads as a jump */
+.bar,
+.strip,
+.stat,
+.spark,
+.prow,
+.job,
+.term,
+.card,
+.mrow,
+.peek,
+.ghost,
+#loader,
+#landing,
+#menu {
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--void);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+.rail {
+  width: 100%;
+  max-width: var(--rail);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 44px);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.ghost {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--soft);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+}
+.ghost:hover {
+  color: var(--bone);
+  border-color: color-mix(in srgb, var(--bone) 30%, transparent);
+}
+.ghost[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--void);
+}
+
+h2.big {
+  font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+
+p.lede {
+  margin: 0 0 22px;
+  color: color-mix(in srgb, var(--bone) 66%, transparent);
+  max-width: 60ch;
+}
+
+section.blk {
+  padding-block: clamp(46px, 8vw, 96px);
+}
+
+main {
+  padding-top: var(--bar);
+}
+
+/* ═══ glitch text · LOCKED treatment ═══ */
+.glitch {
+  position: relative;
+  --gl: 1;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--gl);
+}
+.glitch::before {
+  color: var(--sig);
+  transform: translate(-2px, 0);
+  animation: slice 3.6s steps(1) infinite;
+}
+.glitch::after {
+  color: var(--accent);
+  transform: translate(2px, 0);
+  animation: slice 2.9s steps(1) infinite reverse;
+}
+@keyframes slice {
+  0%,
+  76%,
+  100% {
+    clip-path: inset(50% 0 50% 0);
+  }
+  78% {
+    clip-path: inset(8% 0 66% 0);
+  }
+  83% {
+    clip-path: inset(70% 0 12% 0);
+  }
+  88% {
+    clip-path: inset(38% 0 43% 0);
+  }
+}
+
+/* ═══ inspect · ambient by default, part of the design ═══ */
+body[data-inspect='ambient'] [data-x],
+body[data-inspect='full'] [data-x] {
+  position: relative;
+}
+body[data-inspect='ambient'] [data-x]::before,
+body[data-inspect='ambient'] [data-x]::after,
+body[data-inspect='full'] [data-x]::before,
+body[data-inspect='full'] [data-x]::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 3;
+  border-style: solid;
+  border-width: 0;
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+body[data-inspect='ambient'] [data-x]::before,
+body[data-inspect='full'] [data-x]::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+body[data-inspect='ambient'] [data-x]::after,
+body[data-inspect='full'] [data-x]::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+.axl {
+  position: absolute;
+  top: -1px;
+  right: 11px;
+  z-index: 4;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 52%, transparent);
+  font-style: normal;
+  opacity: 0;
+  transition: opacity 0.3s, color 0.3s;
+  white-space: nowrap;
+}
+body[data-inspect='ambient'] .axl {
+  opacity: 0.58;
+}
+body[data-inspect='ambient'] [data-x]:hover > .axl {
+  opacity: 1;
+  color: var(--accent);
+}
+body[data-inspect='full'] .axl {
+  opacity: 1;
+  color: var(--void);
+  background: var(--accent);
+  padding: 1px 4px;
+  top: 0;
+  right: auto;
+  left: 0;
+}
+body[data-inspect='full'] [data-x] {
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* ═══ marquee · LOCKED treatment ═══ */
+.mstack {
+  display: grid;
+}
+.mrow {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  position: relative;
+}
+.mrow + .mrow {
+  border-top: 0;
+}
+.mrow .trk {
+  display: flex;
+  width: max-content;
+  animation: slide var(--d, 26s) linear infinite;
+}
+.mrow:hover .trk {
+  animation-play-state: paused;
+}
+.mrow .trk span {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-size: var(--fs, clamp(2rem, 7vw, 5.2rem));
+  line-height: 1.1;
+  padding-inline: 0.35em;
+  white-space: nowrap;
+}
+.mrow.inv {
+  background: var(--bone);
+  color: var(--void);
+}
+.mrow.rev .trk {
+  animation-direction: reverse;
+}
+.mrow .trk span em {
+  font-style: normal;
+  color: var(--accent);
+}
+.mrow.inv .trk span em {
+  color: var(--sig);
+}
+.mrow.sm .trk span {
+  --fs: clamp(1rem, 2.6vw, 1.75rem);
+}
+.mrow.xs .trk span {
+  --fs: clamp(0.85rem, 1.7vw, 1.1rem);
+}
+.mrow .hint {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 8px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.mrow:hover .hint {
+  opacity: 1;
+}
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ═══════════ responsive · laptop first, nothing breaks below ═══════════ */
+@media (max-width: 860px) {
+  :root {
+    --spineX: 76px;
+  }
+  .mrow .trk span {
+    --fs: clamp(1.7rem, 8vw, 3.4rem);
+  }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --bar: 42px;
+    --spineX: 7px;
+  }
+  .rail {
+    padding-inline: 16px;
+  }
+  .ghost {
+    padding: 5px 7px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .axl,
+  .mrow .hint {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .mrow:hover .trk {
+    animation-play-state: running;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .glitch::before,
+  .glitch::after,
+  .mrow .trk {
+    animation: none;
+  }
+}
