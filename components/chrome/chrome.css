@@ -4,13 +4,56 @@
   inset: 0 0 auto 0;
   height: var(--bar);
   z-index: 60;
-  background: color-mix(in srgb, var(--void) 82%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
 }
 .bar .rail { display: flex; align-items: center; gap: 14px; }
+
+/* ══ the bar draws itself in to a pill as the page scrolls and reopens on the
+      way back up — --sp is the scroll fraction, set by TopBar ══ */
+@property --pill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.bar {
+  --pill: var(--sp, 0);
+  /* wide enough for the crumb tree fully unfurled (measured: 816px), so the
+     path picker never gets clipped by the pill. plain length on purpose — a
+     min()/clamp() here substitutes into the width calc below and Chrome
+     resolves the whole thing to 0 */
+  --pillw: 840px;
+  --pilldrop: 9px;
+  transform: translateY(calc(var(--pilldrop) * var(--pill)));
+  /* smooths the per-frame scroll updates into one continuous move */
+  transition: --pill 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* one chrome layer that narrows and rounds — two cross-fading layers read as a
+   wash showing through a pill, which is worse than either alone */
+.bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(100% - (100% - var(--pillw)) * var(--pill));
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--void) 88%, transparent);
+  backdrop-filter: blur(10px);
+  /* the sides arrive with the radius; the bottom rule is there from the start */
+  border: 1px solid color-mix(in srgb, var(--line) calc(var(--pill) * 100%), transparent);
+  border-bottom-color: var(--line);
+  border-radius: calc(999px * var(--pill));
+  pointer-events: none;
+}
+.bar .rail {
+  position: relative;
+  white-space: nowrap;
+  max-width: calc(var(--rail) - (var(--rail) - var(--pillw)) * var(--pill));
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition: none; }
+}
 .brand { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; }
 .brand b { color: var(--bone); font-weight: 600; }
 .brand i { color: var(--accent); font-style: normal; }
@@ -243,6 +286,9 @@
 @media (max-width: 860px) {
   #menu .mbody { grid-template-columns: 1fr; align-content: center; }
   #menu .peek { display: none; }
+}
+@media (max-width: 860px) {
+  .bar { --pillw: 88vw; }
 }
 @media (max-width: 620px) {
   .bar .rail { gap: 8px; }
