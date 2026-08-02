@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '@/lib/SiteState'
 
-const SCRAMBLE = '▓▒░#@%&*+=-/\\'
+/* Light marks only. The block glyphs (▓▒░) were the loud part — at heading
+   size they read as damage rather than as noise resolving. */
+const SCRAMBLE = '·:-=+*/\\'
+
+/* Noise re-rolls on a slow cadence rather than every frame. A 60fps reroll is
+   what made this read as a glitch; at ~18/s it reads as settling. */
+const ROLL = 55
 
 /**
  * Headings resolve out of noise as they enter the viewport — the same decode the
@@ -35,16 +41,19 @@ export function Decode({
           if (!e.isIntersecting) continue
           io.unobserve(e.target)
           const start = performance.now()
+          const pick = () => SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)]
+          let noise = [...children].map(pick)
+          let rolled = start
           const tick = (now: number) => {
             const k = Math.min(1, (now - start) / ms)
+            if (now - rolled >= ROLL) {
+              noise = noise.map(pick)
+              rolled = now
+            }
             setShown(
               [...children]
-                .map((ch, i) =>
-                  // each glyph settles at its own point along the sweep
-                  k > (i / children.length) * 0.85 || ch === ' '
-                    ? ch
-                    : SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)],
-                )
+                // each glyph settles at its own point along the sweep
+                .map((ch, i) => (k > (i / children.length) * 0.7 || ch === ' ' ? ch : noise[i]))
                 .join(''),
             )
             if (k < 1) raf = requestAnimationFrame(tick)

@@ -3,6 +3,7 @@ import { Marquee } from '@/components/home/Marquee'
 import { Portrait } from '@/components/home/Portrait'
 import { ME } from '@/lib/site.config'
 import { Decode } from '@/components/common/Decode'
+import { CircularText } from '@/components/common/CircularText'
 
 export const metadata: Metadata = { title: `About — ${ME.name}` }
 
@@ -11,7 +12,7 @@ export default function About() {
     <>
       <section className="blk rail pb-6">
         <span className="mono">/about</span>
-        <Decode className="big">The quiet parts.</Decode>
+        <Decode className="big text-accent">The quiet parts.</Decode>
       </section>
 
       <Marquee
@@ -30,7 +31,15 @@ export default function About() {
           className="grid items-start gap-6 md:grid-cols-[minmax(220px,340px)_1fr] md:gap-12"
           data-x="section.about"
         >
-          <Portrait />
+          <div>
+            <Portrait />
+            <CircularText
+              className="mx-auto mt-8"
+              text={`${ME.name} · frontend engineer · `}
+              spinDuration={26}
+              onHover="speedUp"
+            />
+          </div>
 
           <div>
             <p className="lede text-[clamp(16px,2vw,20px)] text-bone/85">

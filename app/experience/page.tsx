@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { Marquee } from '@/components/home/Marquee'
 import { Timeline } from '@/components/home/Timeline'
+import { Stack } from '@/components/home/Stack'
 import { ME } from '@/lib/site.config'
 import { Decode } from '@/components/common/Decode'
 
@@ -9,22 +9,28 @@ export const metadata: Metadata = { title: `Experience — ${ME.name}` }
 export default function Experience() {
   return (
     <>
-      <section className="blk rail pb-6">
+      {/*
+        One section, not three. No marquee divider — its copy repeated the
+        timeline's own facts, and the stack tree at the foot is already the
+        page's loud moment. Spacing is set with margins here because `blk` is
+        unlayered CSS and Tailwind's padding utilities lose to it, so a `pt-0`
+        on a sibling section would silently do nothing.
+      */}
+      <section className="blk rail">
         <span className="mono">/experience</span>
-        <Decode className="big">Where the hours went.</Decode>
+        <Decode className="big text-accent">Where the hours went.</Decode>
         <p className="lede">
           Spine draws on scroll, rows stagger in, and the marker tracks your scroll position like a playhead.
           Every row carries a number, because &ldquo;worked on&rdquo; isn&apos;t a claim.
         </p>
-      </section>
 
-      <Marquee
-        size="xs"
-        rows={[{ text: '2023 → now · fintech · web + mobile · 41 releases ·', seconds: 34, invert: true }]}
-      />
+        <div className="mt-10">
+          <Timeline />
+        </div>
 
-      <section className="blk rail">
-        <Timeline />
+        <div className="mt-20">
+          <Stack />
+        </div>
       </section>
     </>
   )

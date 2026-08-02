@@ -4,7 +4,7 @@
 
 | Thing | Locked as |
 |---|---|
-| **Marquee band** | Exact treatment kept: 3 rows, 3 speeds, **middle row inverted** (bone ground, void text), amber `·` separators, hover freezes the row. Now doing a real job as the skills band under the hero + as the `xs` divider on /experience. |
+| **Marquee band** | Exact treatment kept: 3 rows, 3 speeds, **middle row inverted** (bone ground, void text), amber `·` separators, hover freezes the row. Now doing a real job as the skills band under the hero + as the `xs` divider on /about. Pulled off /experience — an inverted band between the header and the timeline read as a white slab across the page, and its copy only repeated the timeline rows. |
 | **Full-screen menu** | Exact build kept: huge type items, index numbers, scramble-decode stagger on open, hover slides item + reveals sub-line, ASCII thumbnail peek per destination, ⌘K / ↑↓ / ↵ / esc. |
 | **Terminal landing** | The landing IS the shell, before the command runs. MOTD lines (`last login:` from sessionStorage), then `visitor@punnoose.dev:~$ ./portfolio` types itself and **waits** — `↵` or click runs it. Same prompt as the loader, so landing → boot is one continuous session, not two screens. |
 | **Loader = terminal session** | `whoami` → `./boot --portfolio` → dmesg timestamps `[ 0.318]` with `ok`/`warn` levels → `open /`. Commands type per-character, output lands whole. ASCII progress bar `[■■■■···] 56%`. `↵` skips the waits without faking output. |
@@ -18,6 +18,7 @@
 | **4 routes** | `/` (hero · marquee band · stats · console), `/work`, `/experience`, `/about`. About was moved off the home page into its own route — ASCII portrait, bio, résumé link, inverted marquee divider. |
 | **ASCII pipeline** | Portrait of him in /about (placeholder silhouette for now), re-dithers on pointer move. Reused for menu thumbnails. |
 | **Inspect + x-ray merged** | One toggle: outlines, measured sizes, element's own source in place, HUD. |
+| **Stack = `stack --tree`** | The proficiency bars are gone. The stack is one more command in the session that booted the site: the prompt types `stack --tree --depth` when scrolled to, output prints row by row, depth is a ten-cell glyph ramp that wipes in behind each leaf, and groups collapse. Every leaf is a button: hovering swaps its comment for the destination, clicking routes to `/work` and lands on the project that tool built (`:target`, so the receiving page stays a server component). Chosen over four alternatives (a depth×reach plot, a receipts list, a usage matrix, a trajectory line chart) because it extends the shell already locked rather than adding a fifth visual language. Not the console's window chrome — a transcript, so the two read as siblings. |
 
 ## ✅ Confirmed IN
 
@@ -39,8 +40,8 @@
 | Route | Contains |
 |---|---|
 | `/` | hero (name, kinetic) · marquee band · stats + sparkline · console |
-| `/work` | project rows, hover-expand — *needs a pass* |
-| `/experience` | timeline, spine draw, metric tiles, stack bars |
+| `/work` | project rows, hover-expand — *needs a pass*. Row ids (`onboarding` · `cards` · `bff` · `portfolio`) are link targets from the stack tree; keep them when the treatment lands. |
+| `/experience` | timeline, spine draw, metric tiles, `stack --tree` |
 | `/about` | ASCII portrait, bio, résumé |
 
 Full-screen menu (⌘K) navigates all four. Exposure dial + ambient inspect are global chrome.
@@ -118,6 +119,32 @@ always used the 1000 fallback instead of the real path length. Both fixed proper
 
 **Stubbed on purpose:** `/work` renders a titled placeholder listing the four projects, so
 nav, prefetch and the console's `open /work` all work today and only that file changes later.
+
+## 🎨 Built since the implementation started
+
+Everything below is in the codebase, verified with `lint` + `build` clean.
+
+| Piece | Where |
+|---|---|
+| Terminal landing → boot log → orange slat wipe → site | `components/sequence/Terminal.tsx`, `Wipe.tsx`, `metrics.ts` |
+| Exposure dial, 4 stops (ember · clay · vellum · newsprint) | `ExposureDial.tsx`; light/dark derived from `LIGHT_STOPS`, never a hardcoded key |
+| Ambient inspect: 4 corner brackets inset `--mark-inset`, identifier left / dimension right | `globals.css`; **not** applied to the bar or strip — chrome is not annotated |
+| Cursor: accent dot, 14px, swells to 32px ring, decaying glyph trail (pooled, 16 nodes) | `Cursor.tsx` |
+| Route transitions: accent slats close → route swaps → open from the other edge | `RouteWipe.tsx`, all navigation goes through `useNavigate()` |
+| Headings decode on viewport entry | `components/common/Decode.tsx` |
+| Hero name: two explicit lines, scramble-in, per-letter stretch with neighbour displacement, dissolves on scroll | `Hero.tsx` |
+| Marquee + status strip: seamless by measurement (`useSeamless`, ResizeObserver) | `lib/useSeamless.ts` |
+| Breadcrumb path picker — hover the crumb, the other routes unfurl | `TopBar.tsx` |
+| Full-screen menu with the name as an opaque watermark, accent sub-lines, hover ≠ selected | `Menu.tsx` |
+| Photo + ASCII spotlight on `/about` (auto-levels, cell-aspect corrected) | `Portrait.tsx`, `lib/ascii.ts` |
+| Stats as a **bento grid** — 2×2 lead, wide sparkline, one inverted cell, tinted grounds from tokens | `Stats.tsx` |
+| Page weave (fine grid + accent rule + bloom), off behind the hero | `globals.css` |
+| Scrollbar styled as a measuring rule with tick marks | `globals.css` |
+
+## ❌ Dropped after being built or specced
+
+- **Per-visitor randomised builds.** Specced in an artifact, then cut — nobody sees two builds side by side, so the variety is invisible to the person it's for. Newsprint survived as a real palette.
+- **Scroll-velocity coupling on the marquees.** Read as jitter. Removed along with its `--vel` token.
 
 ## ❓ Open decisions
 

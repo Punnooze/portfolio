@@ -13,19 +13,25 @@ export default function Work() {
   return (
     <section className="blk rail" data-x="section.work">
       <span className="mono">/work</span>
-      <Decode className="big">Four things worth explaining.</Decode>
+      <Decode className="big text-accent">Four things worth explaining.</Decode>
       <p className="lede">
         This page is intentionally blank for now — the layout is the last thing left to design. The route,
         its metadata and its place in the menu already exist, so nothing else has to change when it lands.
       </p>
+      {/* ids are the link targets the stack tree on /experience jumps to —
+          :target does the highlight, so no state and no client component */}
       <ul className="mt-4 grid max-w-[60ch] list-none gap-px border border-line bg-line p-0">
         {[
-          ['Onboarding funnel rebuild', 'react · xstate · bff'],
-          ['Card controls, offline-first', 'flutter · riverpod · hive'],
-          ['BFF response shaper', 'nestjs · redis'],
-          ['This portfolio', 'next · gsap · webgl'],
-        ].map(([title, stack]) => (
-          <li key={title} className="flex flex-wrap items-baseline justify-between gap-3 bg-void2 px-4 py-3">
+          ['onboarding', 'Onboarding funnel rebuild', 'react · xstate · bff'],
+          ['cards', 'Card controls, offline-first', 'flutter · riverpod · hive'],
+          ['bff', 'BFF response shaper', 'nestjs · redis'],
+          ['portfolio', 'This portfolio', 'next · gsap · webgl'],
+        ].map(([id, title, stack]) => (
+          <li
+            key={id}
+            id={id}
+            className="prow flex flex-wrap items-baseline justify-between gap-3 bg-void2 px-4 py-3"
+          >
             <span className="font-semibold tracking-[-0.02em]">{title}</span>
             <span className="mono">{stack}</span>
           </li>

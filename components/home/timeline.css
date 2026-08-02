@@ -52,18 +52,6 @@
   text-transform: uppercase; color: var(--soft); font-style: normal;
 }
 
-.stackbars { display: grid; gap: 7px; margin-top: 8px; }
-.sbrow { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; }
-.sbrow span { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); }
-.sbtrack { height: 8px; background: color-mix(in srgb, var(--bone) 7%, transparent); position: relative; }
-.sbfill {
-  position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent);
-  transition: width 1s cubic-bezier(0.16, 0.9, 0.2, 1);
-}
-.sbfill.b2 { background: color-mix(in srgb, var(--accent) 55%, var(--bone)); }
-.sbfill.b3 { background: var(--olive); }
-.sbfill.b4 { background: var(--sig); }
-
 @media (max-width: 860px) {
   .job { grid-template-columns: 60px 26px 1fr; gap: 11px; }
 }
@@ -76,9 +64,7 @@
   .job .yr em { margin-top: 0; }
   .job .dot { grid-row: 1 / span 2; margin-left: 1px; }
   .job .mx div { min-width: 72px; padding: 6px 9px; }
-  .sbrow { grid-template-columns: 74px 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .job { opacity: 1; transform: none; transition: none; }
-  .sbfill { transition: none; }
 }

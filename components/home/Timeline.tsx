@@ -48,22 +48,12 @@ const JOBS = [
   },
 ]
 
-const BARS = [
-  { k: 'react', w: 100, tone: '' },
-  { k: 'flutter', w: 88, tone: 'b2' },
-  { k: 'typescript', w: 94, tone: '' },
-  { k: 'nest · node', w: 42, tone: 'b3' },
-  { k: 'gsap · webgl', w: 30, tone: 'b4' },
-]
-
 export function Timeline() {
   const reduce = useReducedMotion()
   const tl = useRef<HTMLDivElement>(null)
   const spine = useRef<SVGPathElement>(null)
-  const bars = useRef<HTMLDivElement>(null)
   const [k, setK] = useState(reduce ? 1 : 0)
   const [seen, setSeen] = useState<boolean[]>(JOBS.map(() => reduce))
-  const [filled, setFilled] = useState(reduce)
   const [len, setLen] = useState(1000)
 
   /* spine draws itself, and the marker rides your scroll like a playhead */
@@ -107,20 +97,8 @@ export function Timeline() {
     if (p) setLen(p.getTotalLength())
   }, [])
 
-  useEffect(() => {
-    const el = bars.current
-    if (!el || filled) return
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setFilled(true)),
-      { threshold: 0.25 },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [filled])
-
   return (
-    <>
-      <div className="tl" ref={tl} data-x="div.timeline">
+    <div className="tl" ref={tl} data-x="div.timeline">
         <svg className="spine" viewBox="0 0 2 1000" preserveAspectRatio="none" aria-hidden="true">
           <path
             ref={spine}
@@ -159,21 +137,6 @@ export function Timeline() {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="mt-9">
-        <span className="mono">stack, accumulated</span>
-        <div className="stackbars" ref={bars}>
-          {BARS.map((b) => (
-            <div className="sbrow" key={b.k}>
-              <span>{b.k}</span>
-              <div className="sbtrack">
-                <div className={`sbfill ${b.tone}`} style={{ width: filled ? `${b.w}%` : 0 }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
+    </div>
   )
 }

@@ -264,6 +264,21 @@ html {
   border-top: 1px solid var(--line);
 }
 
+/* ═══ arrived-here row ═══
+   The stack tree on /experience links to a project by id. :target does the
+   whole highlight — no state, no client component on the receiving page. */
+.prow:target {
+  background: var(--panel);
+  box-shadow: inset 3px 0 0 var(--accent);
+  animation: landed 1.5s ease-out;
+}
+@keyframes landed {
+  0%,
+  20% {
+    background: color-mix(in srgb, var(--accent) 26%, var(--panel));
+  }
+}
+
 /* ═══ glitch text · LOCKED treatment ═══ */
 .glitch {
   position: relative;
@@ -558,7 +573,8 @@ body[data-inspect='full'] [data-x] {
   }
   .glitch::before,
   .glitch::after,
-  .mrow .trk {
+  .mrow .trk,
+  .prow:target {
     animation: none;
   }
 }

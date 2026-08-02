@@ -62,26 +62,170 @@
 .herofoot .live { color: var(--olive); }
 .herofoot .sep { color: var(--line); }
 
-/* ══ stats ══ */
-.stats {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1px; background: var(--line); border: 1px solid var(--line);
+/* ══ stats · bento ══
+   Four columns, cells claiming different amounts of it. Sizes are deliberate:
+   the headline figure gets a 2×2, the sparkline needs width and no height, and
+   the small figures stay square so the eye can compare them. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(112px, auto);
+  gap: 10px;
 }
-.stat { background: var(--void2); padding: 18px 18px 15px; display: grid; gap: 3px; }
-.stat b {
-  font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 800; letter-spacing: -0.045em;
-  line-height: 1; font-variant-numeric: tabular-nums;
+.bcell {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--void2);
+  padding: 16px 18px 30px;
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.16, 0.9, 0.2, 1), border-color 0.3s, background-color 0.3s;
 }
-.stat b small { font-size: 0.45em; letter-spacing: -0.01em; color: var(--accent); }
-.stat em {
-  font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.16em;
-  text-transform: uppercase; color: var(--soft); font-style: normal;
+.bcell:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+/* only the plain cells take the generic hover wash */
+.bcell:not([class*=' b-']):hover { background: color-mix(in srgb, var(--bone) 4%, var(--void2)); }
+.bcell-in { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.b-label {
+  position: absolute;
+  left: 18px;
+  bottom: 12px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--soft);
+  font-style: normal;
 }
-.spark { grid-column: 1/-1; background: var(--void2); padding: 16px 18px; }
-.spark svg { width: 100%; height: 66px; display: block; overflow: visible; }
-.spark path.l { fill: none; stroke: var(--accent); stroke-width: 1.6; }
-.spark path.f { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: none; }
-.spark circle { fill: var(--bone); }
+
+/* the spans that make it a bento rather than a row of boxes */
+.b-lead { grid-column: span 2; grid-row: span 2; }
+.b-spark { grid-column: span 2; }
+.b-stack { grid-column: span 2; }
+
+.b-num {
+  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.b-num small { font-size: 0.45em; letter-spacing: -0.01em; color: var(--accent); margin-left: 2px; }
+.b-num-lead { font-size: clamp(3.4rem, 9vw, 6rem); }
+.b-note {
+  margin: auto 0 0;
+  font-size: 13.5px;
+  color: color-mix(in srgb, var(--bone) 58%, transparent);
+  max-width: 34ch;
+}
+
+/*
+ * Rhythm, not decoration. Every ground below is a token mix, so the whole set
+ * still turns with the exposure dial — and two cells stay plain on purpose,
+ * because a grid where every box shouts is as monotonous as one where none do.
+ */
+
+/* the lead carries a bloom in its corner, like light falling into the box */
+.b-lead {
+  background:
+    radial-gradient(ellipse 70% 90% at 88% 6%, color-mix(in srgb, var(--accent) 11%, transparent) 0%, transparent 62%),
+    var(--void2);
+}
+.b-lead:hover {
+  background:
+    radial-gradient(ellipse 70% 90% at 88% 6%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 62%),
+    var(--void2);
+}
+
+/* the sparkline sits in a wash the same colour as its own line */
+.b-spark {
+  background: linear-gradient(180deg, var(--void2) 30%, color-mix(in srgb, var(--accent) 9%, var(--void2)) 100%);
+}
+
+/* one cell inverts, exactly the way the marquee's middle row does */
+.b-hot {
+  background: var(--bone);
+  border-color: var(--bone);
+  color: var(--void);
+}
+.b-hot .b-num { color: var(--sig); }
+.b-hot .b-num small { color: inherit; }
+.b-hot .b-label { color: color-mix(in srgb, var(--void) 52%, transparent); }
+.b-hot:hover {
+  background: color-mix(in srgb, var(--bone) 93%, var(--accent));
+  border-color: color-mix(in srgb, var(--bone) 93%, var(--accent));
+}
+
+/* the live cell glows from the corner the dot sits in */
+.b-live {
+  background:
+    radial-gradient(ellipse 80% 70% at 8% 100%, color-mix(in srgb, var(--olive) 12%, transparent) 0%, transparent 66%),
+    var(--void2);
+}
+
+/* the stack is ruled, like a component sheet */
+.b-stack {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--bone) 4%, transparent) 0 1px,
+      transparent 1px 9px
+    ),
+    var(--void2);
+}
+
+.b-spark svg { width: 100%; height: 100%; min-height: 64px; display: block; overflow: visible; }
+.b-spark path.l { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.b-spark path.f { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: none; }
+.b-spark circle { fill: var(--bone); }
+
+.b-chips { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.b-chips span {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  padding: 4px 7px;
+  color: var(--soft);
+  transition: color 0.2s, border-color 0.2s;
+}
+.bcell:hover .b-chips span { color: color-mix(in srgb, var(--bone) 72%, transparent); }
+
+.b-livewrap { display: flex; align-items: center; gap: 8px; }
+.b-livewrap b { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; }
+.b-livewrap .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--olive);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--olive) 60%, transparent);
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  70% { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.b-clock {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 860px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .b-lead { grid-column: span 2; grid-row: span 1; }
+  .b-spark, .b-stack { grid-column: span 2; }
+}
+@media (max-width: 620px) {
+  .bento { gap: 8px; }
+  .bcell { padding: 13px 14px 28px; }
+  .b-num-lead { font-size: clamp(2.8rem, 15vw, 4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bcell { transition: none; }
+  .b-livewrap .dot { animation: none; }
+}
 
 /* ══ console · a working shell, wired to the real site ══ */
 .term {

@@ -1,0 +1,43 @@
+.circ {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+  animation: circ-spin var(--spin, 20s) linear infinite;
+  /* `scale` is its own property, so goBonkers can shrink without fighting the
+     rotate the animation writes into `transform` */
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.35s;
+}
+
+.circ:hover {
+  color: var(--accent);
+}
+
+.circ[data-hover='goBonkers']:hover {
+  scale: 0.8;
+}
+
+.circ span {
+  position: absolute;
+  inset: 0;
+  /* each glyph is a full-height sliver pinned at the top of the dial, then rotated */
+  transform-origin: 50% 50%;
+  text-align: center;
+}
+
+@keyframes circ-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circ {
+    animation: none;
+  }
+}
