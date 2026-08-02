@@ -38,8 +38,12 @@
   left: 50%;
   width: calc(100% - (100% - var(--pillw)) * var(--pill));
   transform: translateX(-50%);
+  /* opaque enough that nothing passing under it competes with the wordmark —
+     tried a frosted-glass version (low tint, blur 32, specular streak) and it
+     read as smudge over the busy sections. Not worth relitigating. */
   background: color-mix(in srgb, var(--void) 88%, transparent);
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   /* the sides arrive with the radius; the bottom rule is there from the start */
   border: 1px solid color-mix(in srgb, var(--line) calc(var(--pill) * 100%), transparent);
   border-bottom-color: var(--line);
@@ -72,6 +76,10 @@
   align-items: baseline;
   gap: 0;
   min-width: 0;
+  /* the text is 11px of mono — far too thin a band to keep a pointer inside.
+     Padding cancelled by the same negative margin: bigger target, same layout. */
+  padding: 14px 12px 14px 0;
+  margin: -14px 0;
 }
 .crumbnow {
   display: inline-flex;
@@ -99,8 +107,10 @@
   /* max-width carries the reveal so the bar's layout never jumps on hover */
   transition: max-width 0.45s cubic-bezier(0.16, 0.9, 0.2, 1);
 }
+/* 300px clears the widest set — /work unfurls index · experience · about at
+   237px, and 34ch used to cut the last two characters off it */
 .crumb:hover .crumbalt,
-.crumb:focus-within .crumbalt { max-width: 34ch; }
+.crumb:focus-within .crumbalt { max-width: 300px; }
 
 .crumbalt button {
   appearance: none;
@@ -108,7 +118,9 @@
   border: 0;
   cursor: pointer;
   white-space: nowrap;
-  padding: 0 0 0 10px;
+  /* each route is its own click target — give it height, not just a text run */
+  padding: 8px 4px 8px 10px;
+  margin-block: -8px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -157,7 +169,7 @@
 
 /* ══ status strip · the loader's last line, kept ══ */
 .strip {
-  position: fixed; inset: auto 0 0 0; z-index: 55; height: var(--strip);
+  position: fixed; inset: auto 0 var(--dock, 0px) 0; z-index: 55; height: var(--strip);
   background: var(--panel); border-top: 1px solid var(--line);
   overflow: hidden; display: flex; align-items: center;
   transform: translateY(100%);

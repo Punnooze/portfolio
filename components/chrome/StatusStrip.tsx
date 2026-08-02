@@ -34,6 +34,36 @@ function Strip() {
     return () => clearTimeout(t)
   }, [])
 
+  /*
+   * At the bottom of the page the strip stops floating over the content and
+   * parks on the footer's top edge — --dock is how much of the footer is
+   * already on screen, so the two move as one piece.
+   */
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    let queued = false
+    const paint = () => {
+      queued = false
+      const foot = document.querySelector('.foot')
+      const top = foot?.getBoundingClientRect().top ?? Infinity
+      const dock = Math.max(0, Math.min(foot?.clientHeight ?? 0, window.innerHeight - top))
+      el.style.setProperty('--dock', `${dock}px`)
+    }
+    const onScroll = () => {
+      if (queued) return
+      queued = true
+      requestAnimationFrame(paint)
+    }
+    paint()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [host])
+
   return (
     <div ref={host} className={`strip${up ? ' up' : ''}`}>
       <div className="trk" style={{ ['--k' as string]: copies }}>

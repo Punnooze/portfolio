@@ -22,6 +22,25 @@
   scale: 0.8;
 }
 
+/* a stamp version: the ring of type alone, hung off the top-left corner of
+   whatever it is stamped on — no disc, no inner rule */
+.circ.stamp {
+  position: absolute;
+  left: -70px;
+  top: -50px;
+  z-index: 2;
+  width: 132px;
+  height: 132px;
+  font-size: 9.5px;
+  color: var(--accent);
+}
+/* accent at rest, so the hover on .circ above would be a no-op — invert it */
+.circ.stamp:hover { color: var(--bone); }
+@media (max-width: 620px) {
+  /* top, not bottom — `bottom` would be dead here anyway, the height is fixed */
+  .circ.stamp { left: -24px; top: -34px; width: 108px; height: 108px; font-size: 8.5px; }
+}
+
 .circ span {
   position: absolute;
   inset: 0;

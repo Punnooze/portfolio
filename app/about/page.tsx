@@ -31,10 +31,11 @@ export default function About() {
           className="grid items-start gap-6 md:grid-cols-[minmax(220px,340px)_1fr] md:gap-12"
           data-x="section.about"
         >
-          <div>
+          <div className="relative">
             <Portrait />
+            {/* stamped over the photo's top-left corner, half off the edge */}
             <CircularText
-              className="mx-auto mt-8"
+              className="stamp"
               text={`${ME.name} · frontend engineer · `}
               spinDuration={26}
               onHover="speedUp"

@@ -8,6 +8,7 @@ import { NoFlash } from '@/components/chrome/NoFlash'
 import { TopBar } from '@/components/chrome/TopBar'
 import { Menu } from '@/components/chrome/Menu'
 import { StatusStrip } from '@/components/chrome/StatusStrip'
+import { Footer } from '@/components/chrome/Footer'
 import { Terminal } from '@/components/sequence/Terminal'
 import { Wipe } from '@/components/sequence/Wipe'
 import { HOST, ME } from '@/lib/site.config'
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <TopBar />
             <Menu />
             <main>{children}</main>
+            <Footer />
             <StatusStrip />
             <Cursor />
           </RouteWipe>

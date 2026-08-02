@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@/components/chrome/RouteWipe'
 import { HOST, INSPECT_MODES, ME, ROUTES, STOPS, USER, type InspectMode } from '@/lib/site.config'
-import { useSite } from '@/lib/SiteState'
+import { useSite, useReducedMotion } from '@/lib/SiteState'
 import './home.css'
 import { Decode } from '@/components/common/Decode'
 
@@ -29,6 +29,7 @@ export const ASCII_EVENT = 'pp:ascii-cols'
 export function Console() {
   const navigate = useNavigate()
   const { setStop, setInspect, stopKey, inspect } = useSite()
+  const reduced = useReducedMotion()
   const [lines, setLines] = useState<Line[]>([
     { cls: 'out', html: 'shell still attached from boot. <i>help</i> for commands.' },
   ])
@@ -158,8 +159,19 @@ export function Console() {
       run: () =>
         print(
           'out',
-          `<u>yes</u> — ${ME.email} · résumé.pdf · linkedin\n<span class="dim">reply time: same day, usually</span>`,
+          `<u>yes</u> — ${ME.email} · résumé.pdf · linkedin\n<span class="dim">or run <i>contact</i> and type it into the form</span>`,
         ),
+    },
+    contact: {
+      help: 'jump to the form at the bottom, cursor already in it',
+      run: () => {
+        // the footer is layout-level, so the form exists on every route
+        const el = document.getElementById('contact-name')
+        if (!el) return print('err', 'contact: the form is not mounted')
+        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+        print('out', '<u>ok</u> the form is at the bottom of the page — start typing')
+        setTimeout(() => el.focus({ preventScroll: true }), reduced ? 0 : 620)
+      },
     },
     sudo: {
       arg: '<anything>',
@@ -251,7 +263,7 @@ export function Console() {
       </div>
 
       <div className="tfoot">
-        {['help', 'whoami', 'theme vellum', 'open /about', 'ascii --cols 70', 'stats', 'sudo hire me'].map((c) => (
+        {['help', 'whoami', 'contact', 'theme vellum', 'open /about', 'ascii --cols 70', 'stats'].map((c) => (
           <button
             key={c}
             onClick={() => {

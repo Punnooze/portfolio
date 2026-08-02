@@ -135,6 +135,12 @@ Everything below is in the codebase, verified with `lint` + `build` clean.
 | Hero name: two explicit lines, scramble-in, per-letter stretch with neighbour displacement, dissolves on scroll | `Hero.tsx` |
 | Marquee + status strip: seamless by measurement (`useSeamless`, ResizeObserver) | `lib/useSeamless.ts` |
 | Breadcrumb path picker — hover the crumb, the other routes unfurl | `TopBar.tsx` |
+| Top bar contracts to a pill on the page's scroll fraction (`--sp` → `--pill`), reopens on the way back up. One chrome layer (88% void tint + `blur(10px)`) that narrows + rounds, never two cross-fading. A frosted-glass treatment was tried and rejected — too transparent over the busy sections. `--pillw: 840px` is the crumb tree fully unfurled, so the picker is never clipped; `--pilldrop: 9px` gap only when shrunk | `TopBar.tsx`, `chrome.css`; **do not** put a `min()`/`clamp()` in `--pillw` — it substitutes into the width `calc()` and Chrome resolves the whole thing to 0 |
+| Footer is a **contact pit**: the links are rigid bodies that drop in on view, pile up, and can be dragged and thrown. Hand-rolled AABB solver, no physics dependency; tilt is cosmetic, a throw suppresses the click, reduced motion renders the same chips as a static row | `Footer.tsx`, `footer.css`; global via `layout.tsx` |
+| Contact form shares the footer row with the pit (form left, pit right; stacks form-first under 860px). Posts to `/api/contact`, which relays through Resend over plain `fetch` — no SDK. Honeypot `company` field + length caps; no rate limiter yet. Needs `RESEND_API_KEY`, see `.env.example` | `Footer.tsx` (`ContactForm`), `app/api/contact/route.ts` |
+| Console command `contact` deep-links to that form — scrolls it into view and focuses the name field. The footer is layout-level, so it works from any route | `Console.tsx` |
+| Status strip docks to the footer's top edge at the bottom of the page (`--dock`) instead of floating over it | `StatusStrip.tsx` |
+| CircularText as a **stamp** — ring of accent type alone, no disc, hung half off the portrait's top-left corner | `circular.css` `.stamp`, used in `app/about/page.tsx` |
 | Full-screen menu with the name as an opaque watermark, accent sub-lines, hover ≠ selected | `Menu.tsx` |
 | Photo + ASCII spotlight on `/about` (auto-levels, cell-aspect corrected) | `Portrait.tsx`, `lib/ascii.ts` |
 | Stats as a **bento grid** — 2×2 lead, wide sparkline, one inverted cell, tinted grounds from tokens | `Stats.tsx` |
