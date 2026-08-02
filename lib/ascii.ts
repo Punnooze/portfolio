@@ -67,6 +67,74 @@ export function toGlyphs(img: ImageData, opts: DitherOpts = {}): string {
   return out
 }
 
+/** decode an image once, so the glyph pass can sample it synchronously */
+export function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = src
+  })
+}
+
+/**
+ * A monospace cell is roughly 0.6 as wide as it is tall, so a grid that ignored
+ * that would render the subject stretched. Rows are derived from the image's own
+ * aspect ratio corrected by the cell ratio.
+ */
+export const CELL_RATIO = 0.6
+
+export function rowsFor(img: HTMLImageElement, cols: number) {
+  return Math.max(4, Math.round(cols * (img.naturalHeight / img.naturalWidth) * CELL_RATIO))
+}
+
+/** the real photo, run through the same pipeline as everything else */
+export function imageToGlyphs(
+  img: HTMLImageElement,
+  cols: number,
+  opts: { gamma?: number; ramp?: string } = {},
+): { text: string; rows: number } {
+  const rows = rowsFor(img, cols)
+  const c = document.createElement('canvas')
+  c.width = cols
+  c.height = rows
+  const x = c.getContext('2d', { willReadFrequently: true })!
+  x.drawImage(img, 0, 0, cols, rows)
+
+  const { gamma = 0.72, ramp = RAMP } = opts
+  const d = x.getImageData(0, 0, cols, rows).data
+  const n = ramp.length - 1
+
+  // one luminance pass up front
+  const lum = new Float32Array(cols * rows)
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    lum[p] = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255
+  }
+
+  /*
+   * Auto-levels. A photo's own range is rarely 0..1 — a dark portrait maps almost
+   * every cell to a blank and the result reads as a black hole. Stretching between
+   * the 2nd and 98th percentiles means the ramp is always fully used, whatever the
+   * exposure of the photo someone drops in.
+   */
+  const sorted = Float32Array.from(lum).sort()
+  const lo = sorted[Math.floor(sorted.length * 0.02)]
+  const hi = sorted[Math.ceil(sorted.length * 0.98) - 1]
+  const span = Math.max(0.08, hi - lo)
+
+  let text = ''
+  for (let y = 0; y < rows; y++) {
+    let line = ''
+    for (let px = 0; px < cols; px++) {
+      const v = clamp((lum[y * cols + px] - lo) / span, 0, 1)
+      line += ramp[Math.round(Math.pow(v, gamma) * n)]
+    }
+    text += line + '\n'
+  }
+  return { text, rows }
+}
+
 /** tiny route thumbnails for the menu peek */
 export function routeThumb(kind: string, cols = 34, rows = 15): string {
   const c = document.createElement('canvas')

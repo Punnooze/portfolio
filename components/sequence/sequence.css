@@ -1,12 +1,11 @@
 /* ══ landing · the shell before the command runs ══ */
-#landing, #loader {
+#terminal {
   position: fixed; inset: 0; background: var(--void);
   padding: 5vh clamp(16px, 5vw, 60px) 0;
   display: flex; flex-direction: column;
   font-family: var(--mono); font-size: clamp(9.5px, 1.12vw, 12.5px); line-height: 1.95;
 }
-#landing { z-index: 95; cursor: pointer; }
-#loader { z-index: 90; }
+#terminal { z-index: 90; cursor: pointer; }
 
 .ps { color: var(--olive); }
 .ps b { color: var(--accent); font-weight: 500; }
@@ -16,62 +15,79 @@
 }
 @keyframes cbl { 50% { opacity: 0 } }
 
-#landing .motd { color: color-mix(in srgb, var(--bone) 38%, transparent); }
-#landing .motd b { color: color-mix(in srgb, var(--bone) 66%, transparent); font-weight: 500; }
-#landing .motd i { color: var(--accent); font-style: normal; }
-#landing .gap { height: 1.95em; }
-#landing .cmdline { color: var(--bone); font-size: clamp(11px, 1.5vw, 17px); }
-#landing .hint {
-  margin-top: 22px; display: flex; align-items: center; gap: 10px;
-  color: color-mix(in srgb, var(--bone) 50%, transparent);
-  opacity: 0; transition: opacity 0.5s;
-}
-#landing .hint.show { opacity: 1; }
-#landing .hint kbd {
-  font-family: var(--mono); border: 1px solid var(--line); padding: 3px 9px;
-  color: var(--accent); animation: pulse 1.9s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent) }
-}
+#terminal .motd { color: color-mix(in srgb, var(--bone) 38%, transparent); }
+#terminal .motd b { color: color-mix(in srgb, var(--bone) 66%, transparent); font-weight: 500; }
+#terminal .motd i { color: var(--accent); font-style: normal; }
+#terminal .motd { margin-bottom: 1.95em; }
+
+
+
+
+
 .lfill { flex: 1; }
-#landing .lbot {
+#terminal .lbot {
   display: flex; justify-content: space-between; gap: 16px; padding-bottom: 4vh;
   color: color-mix(in srgb, var(--bone) 30%, transparent);
 }
 
 /* ══ boot · the same session, running ══ */
-#loader .lg { flex: 1; overflow: hidden; }
-#loader .lg > div { white-space: pre-wrap; word-break: break-word; }
-#loader .cmd { color: var(--bone); }
-#loader .res { color: color-mix(in srgb, var(--bone) 74%, transparent); }
-#loader .row { color: color-mix(in srgb, var(--bone) 56%, transparent); }
-#loader .row .ts { color: color-mix(in srgb, var(--bone) 30%, transparent); font-variant-numeric: tabular-nums; }
-#loader .row .lv { font-weight: 500; white-space: pre; }
-#loader .row .lv.ok { color: var(--olive); }
-#loader .row .lv.warn { color: var(--sig); }
-#loader .row b { color: var(--bone); font-weight: 500; font-variant-numeric: tabular-nums; }
-#loader .row i { color: var(--accent); font-style: normal; }
-#loader .row .dim { opacity: 0.45; }
-#loader .lfoot {
+#terminal .lg { flex: 1; overflow: hidden; }
+#terminal .lg > div { white-space: pre-wrap; word-break: break-word; }
+#terminal .cmd { color: var(--bone); }
+#terminal .res { color: color-mix(in srgb, var(--bone) 74%, transparent); }
+#terminal .row { color: color-mix(in srgb, var(--bone) 56%, transparent); }
+#terminal .row .ts { color: color-mix(in srgb, var(--bone) 30%, transparent); font-variant-numeric: tabular-nums; }
+#terminal .row .lv { font-weight: 500; white-space: pre; }
+#terminal .row .lv.ok { color: var(--olive); }
+#terminal .row .lv.warn { color: var(--sig); }
+#terminal .row b { color: var(--bone); font-weight: 500; font-variant-numeric: tabular-nums; }
+#terminal .row i { color: var(--accent); font-style: normal; }
+#terminal .row .dim { opacity: 0.45; }
+#terminal .lfoot {
   display: flex; justify-content: space-between; gap: 16px; padding-bottom: 4vh; align-items: baseline;
 }
-#loader .prog {
+#terminal .prog {
   font-family: var(--mono); font-size: clamp(10px, 1.2vw, 13px); letter-spacing: 0.06em;
   color: var(--accent); font-variant-numeric: tabular-nums;
 }
-#loader .prog b { color: color-mix(in srgb, var(--bone) 26%, transparent); font-weight: 400; }
-#loader .barwrap {
+#terminal .prog b { color: color-mix(in srgb, var(--bone) 26%, transparent); font-weight: 400; }
+#terminal .barwrap {
   position: absolute; inset: auto 0 0 0; height: 2px;
   background: color-mix(in srgb, var(--bone) 9%, transparent);
 }
-#loader .bar { height: 100%; background: var(--accent); }
+#terminal .bar { height: 100%; background: var(--accent); }
 
 @media (max-width: 620px) {
-  #landing, #loader { padding: 4vh 16px 0; }
-  #landing .cmdline { font-size: 14px; }
-  #loader .prog { font-size: 10.5px; }
+  #terminal { padding: 4vh 16px 0; }
+  
+  #terminal .prog { font-size: 10.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cr, #landing .hint kbd { animation: none; }
+  .cr { animation: none; }
+}
+
+/* the sequence ends on a live prompt, never a button */
+#terminal .waiting .await {
+  margin-left: 10px;
+  color: color-mix(in srgb, var(--bone) 42%, transparent);
+  letter-spacing: 0.08em;
+}
+#terminal .lbot {
+  display: flex; justify-content: space-between; gap: 16px; padding-bottom: 4vh;
+  color: color-mix(in srgb, var(--bone) 30%, transparent);
+}
+
+/* ══ the orange curtain between shell and site ══ */
+#wipe {
+  position: fixed; inset: 0; z-index: 96; display: flex; pointer-events: none;
+}
+#wipe i {
+  flex: 1; background: var(--accent); transform: scaleY(0); transform-origin: top;
+  transition: transform 0.44s cubic-bezier(0.7, 0, 0.2, 1);
+}
+#wipe.cover i { transform: scaleY(1); }
+#wipe.lift i { transform: scaleY(0); transform-origin: bottom; }
+
+@media (prefers-reduced-motion: reduce) {
+  #wipe i { transition: none; }
 }

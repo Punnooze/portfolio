@@ -1,49 +1,77 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { drawSilhouette, toGlyphs } from '@/lib/ascii'
+import { CELL_RATIO, imageToGlyphs, loadImage, rowsFor } from '@/lib/ascii'
+import { useReducedMotion, useTouch } from '@/lib/SiteState'
 import { ASCII_EVENT } from './Console'
+import './portrait.css'
+
+const SRC = '/me.webp'
+const RADIUS = 130
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
 /**
- * The ASCII pipeline, as seen on /about. Re-dithers as the pointer crosses it;
- * the console's `ascii --cols n` retargets its resolution.
+ * The photo, with its own ASCII rendering layered on top and masked to a
+ * spotlight that follows the pointer — so the area you point at is the glyph
+ * version of exactly what is underneath it, aligned cell for cell.
  */
 export function Portrait() {
-  const [cols, setCols] = useState(52)
+  const reduce = useReducedMotion()
+  const touch = useTouch()
+  const [cols, setCols] = useState(72)
   const [text, setText] = useState('')
-  const [font, setFont] = useState(8)
-  const ptr = useRef({ x: 0.5, y: 0.5 })
-  const host = useRef<HTMLPreElement>(null)
-  const rows = Math.round(cols * 0.86)
+  const [rows, setRows] = useState(40)
+  const [ready, setReady] = useState(false)
+  const [spot, setSpot] = useState<{ x: number; y: number } | null>(null)
+  const [font, setFont] = useState({ size: 8, line: 8 })
+
+  const img = useRef<HTMLImageElement | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+
+  /* decode once, then re-render glyphs whenever the resolution changes */
+  useEffect(() => {
+    let alive = true
+    loadImage(SRC)
+      .then((el) => {
+        if (!alive) return
+        img.current = el
+        setReady(true)
+      })
+      .catch(() => {
+        /* no photo yet — the layer simply stays empty */
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const render = useCallback(() => {
-    const img = drawSilhouette(cols, rows)
-    setText(
-      toGlyphs(img, {
-        bias: (ptr.current.x - 0.5) * 0.5,
-        gamma: 0.75 + ptr.current.y * 0.7,
-      }),
-    )
-  }, [cols, rows])
+    const el = img.current
+    if (!el) return
+    const { text: t, rows: r } = imageToGlyphs(el, cols)
+    setText(t)
+    setRows(r)
+  }, [cols])
 
   useEffect(() => {
-    render()
-  }, [render])
+    if (ready) render()
+  }, [ready, render])
 
-  /* size the glyph grid to the box it sits in */
+  /* size the glyph grid so it overlays the photo exactly */
   useEffect(() => {
     const fit = () => {
-      const el = host.current
-      if (!el) return
-      const w = el.getBoundingClientRect().width - 24
-      setFont(clamp(w / cols / 0.6, 3.5, 15))
+      const el = img.current
+      const b = box.current
+      if (!el || !b) return
+      const w = b.getBoundingClientRect().width
+      const h = w * (el.naturalHeight / el.naturalWidth)
+      setFont({ size: w / cols / CELL_RATIO, line: h / rowsFor(el, cols) })
     }
     fit()
     addEventListener('resize', fit)
     return () => removeEventListener('resize', fit)
-  }, [cols])
+  }, [cols, ready, rows])
 
   useEffect(() => {
     const onCols = (e: Event) => setCols((e as CustomEvent<number>).detail)
@@ -51,33 +79,66 @@ export function Portrait() {
     return () => removeEventListener(ASCII_EVENT, onCols)
   }, [])
 
+  /* no pointer to follow on touch, so the spotlight drifts on its own */
+  useEffect(() => {
+    if (!touch || reduce || !ready) return
+    let raf = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const b = box.current?.getBoundingClientRect()
+      if (b) {
+        const t = (now - start) / 3600
+        setSpot({
+          x: b.width * (0.5 + 0.32 * Math.sin(t)),
+          y: b.height * (0.5 + 0.3 * Math.sin(t * 1.7)),
+        })
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [touch, reduce, ready])
+
+  const mask = spot
+    ? `radial-gradient(circle ${RADIUS}px at ${spot.x}px ${spot.y}px, #000 0%, #000 42%, transparent 72%)`
+    : 'radial-gradient(circle 0px at 50% 50%, transparent 0%, transparent 100%)'
+
   return (
     <div>
-      <pre
-        ref={host}
-        aria-label="ASCII portrait placeholder"
-        className="m-0 overflow-hidden border border-line p-3 font-mono whitespace-pre cursor-crosshair"
-        style={{
-          lineHeight: `${font}px`,
-          fontSize: `${font}px`,
-          background: 'linear-gradient(165deg, var(--accent), var(--bone) 52%, var(--sig))',
-          WebkitBackgroundClip: 'text',
-          backgroundClip: 'text',
-          color: 'transparent',
-        }}
+      <div
+        ref={box}
+        className="portrait"
+        data-x="figure.portrait"
         onPointerMove={(e) => {
+          if (touch) return
           const r = e.currentTarget.getBoundingClientRect()
-          ptr.current = {
-            x: clamp((e.clientX - r.left) / r.width, 0, 1),
-            y: clamp((e.clientY - r.top) / r.height, 0, 1),
-          }
-          render()
+          setSpot({ x: clamp(e.clientX - r.left, 0, r.width), y: clamp(e.clientY - r.top, 0, r.height) })
         }}
+        onPointerLeave={() => !touch && setSpot(null)}
       >
-        {text}
-      </pre>
-      <div className="mt-2 flex justify-between">
-        <span className="mono">luminance → glyph ramp</span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the glyph pass samples this element directly */}
+        <img src={SRC} alt="Punnoose Punnen" className="pshot" />
+
+        <pre
+          className="pglyph"
+          aria-hidden="true"
+          style={{
+            fontSize: `${font.size}px`,
+            lineHeight: `${font.line}px`,
+            maskImage: mask,
+            WebkitMaskImage: mask,
+          }}
+        >
+          {/* the glyphs must be a child: background-clip on the <pre> itself paints
+              underneath the layer's own ground and disappears */}
+          <span className="pglyph-ink">{text}</span>
+        </pre>
+
+        <span className="pgrain" aria-hidden="true" />
+      </div>
+
+      <div className="pcap">
+        <span className="mono">{touch ? 'the spotlight drifts on its own' : 'point at it'}</span>
         <span className="mono">
           {cols}×{rows} glyphs
         </span>

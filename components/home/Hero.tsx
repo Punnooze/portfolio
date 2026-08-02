@@ -107,24 +107,58 @@ export function Hero() {
     return () => cancelAnimationFrame(raf)
   }, [phase, reduce])
 
-  /* ── per-letter weight follows the pointer ── */
+  /* ── per-letter stretch follows the pointer ── */
   useEffect(() => {
     const el = nameRef.current
     if (!el || touch || reduce) return
-    const spans = () => Array.from(el.querySelectorAll<HTMLSpanElement>('.ln > span'))
-    const onMove = (e: PointerEvent) => {
-      for (const s of spans()) {
-        const r = s.getBoundingClientRect()
-        if (!r.width) continue
-        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2))
-        const k = Math.max(0, 1 - d / 220)
-        s.style.fontWeight = String(Math.round(320 + 580 * k * k))
-        s.style.transform = `translateY(${-k * 3}px)`
-      }
+
+    /*
+     * A scaled glyph doesn't push its neighbours — scaleX only paints wider, it
+     * takes no extra layout space, so letters slide under each other. Fixing it
+     * with looser tracking is a fudge that's either too tight or too loose.
+     *
+     * Instead every letter carries the total extra width of the letters before it
+     * on its own line, so the word genuinely widens and nothing can overlap.
+     * offsetWidth is used for the base because it reports layout width and is
+     * unaffected by the transforms already applied.
+     */
+    const lines = () => Array.from(el.querySelectorAll<HTMLElement>('.ln'))
+    let base: number[][] = []
+    const measure = () => {
+      base = lines().map((l) => Array.from(l.children).map((c) => (c as HTMLElement).offsetWidth))
     }
+    measure()
+    addEventListener('resize', measure)
+    document.fonts?.ready.then(measure).catch(() => {})
+
+    const MAX = 0.34
+    const onMove = (e: PointerEvent) => {
+      lines().forEach((line, li) => {
+        const kids = Array.from(line.children) as HTMLElement[]
+        const widths = base[li] ?? []
+        let shift = 0
+        kids.forEach((c, i) => {
+          const r = c.getBoundingClientRect()
+          const w = widths[i] || r.width
+          const d = Math.hypot(
+            e.clientX - (r.left + r.width / 2),
+            e.clientY - (r.top + r.height / 2),
+          )
+          const k = Math.max(0, 1 - d / 220)
+          const scale = 1 + k * k * MAX
+          c.style.fontWeight = String(Math.round(340 + 380 * k * k))
+          c.style.transform = `translate(${shift.toFixed(2)}px, ${(-k * 3).toFixed(2)}px) scaleX(${scale.toFixed(3)})`
+          shift += w * (scale - 1)
+        })
+      })
+    }
+
     addEventListener('pointermove', onMove, { passive: true })
-    return () => removeEventListener('pointermove', onMove)
-  }, [touch, reduce])
+    return () => {
+      removeEventListener('pointermove', onMove)
+      removeEventListener('resize', measure)
+    }
+  }, [touch, reduce, scrambled])
 
   /* ── touch has no pointer, so the weight wave travels on its own ── */
   useEffect(() => {
@@ -134,14 +168,37 @@ export function Hero() {
     const t = setInterval(() => {
       const spans = Array.from(el.querySelectorAll<HTMLSpanElement>('.ln > span'))
       wv = (wv + 0.055) % 1.7
-      spans.forEach((s, i) => {
-        const k = Math.max(0, 1 - Math.abs(i / spans.length - (wv - 0.35)) * 4.5)
-        s.style.fontWeight = String(Math.round(320 + 580 * k * k))
-        s.style.transform = `translateY(${-k * 2}px)`
+      let n = 0
+      Array.from(el.querySelectorAll<HTMLElement>('.ln')).forEach((line) => {
+        let shift = 0
+        Array.from(line.children).forEach((node) => {
+          const c = node as HTMLElement
+          const k = Math.max(0, 1 - Math.abs(n / spans.length - (wv - 0.35)) * 4.5)
+          n += 1
+          const scale = 1 + k * k * 0.34
+          c.style.fontWeight = String(Math.round(340 + 380 * k * k))
+          c.style.transform = `translate(${shift.toFixed(2)}px, ${(-k * 2).toFixed(2)}px) scaleX(${scale.toFixed(3)})`
+          shift += c.offsetWidth * (scale - 1)
+        })
       })
     }, 66)
     return () => clearInterval(t)
   }, [touch, reduce])
+
+  /* ── the name dissolves upward as the hero scrolls away ── */
+  useEffect(() => {
+    if (reduce) return
+    const el = nameRef.current
+    if (!el) return
+    const onScroll = () => {
+      const k = Math.min(1, Math.max(0, scrollY / Math.max(1, innerHeight * 0.85)))
+      el.style.opacity = String(1 - k * 0.85)
+      el.style.transform = `translateY(${-k * 40}px)`
+    }
+    onScroll()
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
+  }, [reduce])
 
   /* ── role cycler ── */
   useEffect(() => {

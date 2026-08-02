@@ -43,6 +43,9 @@
   --sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* brackets sit inside the box, so a section's bottom marks never land on the
+     next section's top marks and read as one doubled line */
+  --mark-inset: 10px;
   --bar: 46px;
   --strip: 30px;
   --rail: 1200px;
@@ -81,6 +84,7 @@ body {
 .card,
 .mrow,
 .peek,
+.portrait,
 .ghost,
 #loader,
 #landing,
@@ -165,6 +169,101 @@ main {
   padding-top: var(--bar);
 }
 
+/*
+ * The hero has the live ASCII field. Everywhere else gets this: a fixed, almost
+ * invisible weave — a fine grid, a coarser one over it, and a faint warm bloom.
+ * It should never be legible as a pattern, only stop the page reading as flat.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--field, 1);
+  transition: opacity 0.4s;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bone) 2.4%, transparent) 0 1px,
+      transparent 1px 46px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--bone) 2.4%, transparent) 0 1px,
+      transparent 1px 46px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 3.5%, transparent) 0 1px,
+      transparent 1px 230px
+    ),
+    radial-gradient(
+      ellipse 120% 90% at 78% 8%,
+      color-mix(in srgb, var(--accent) 4%, transparent) 0%,
+      transparent 62%
+    );
+}
+/* content sits above the weave */
+main > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* the pre-paint script sets this when the session already booted — the gate
+   is still in the server HTML for a first-time visitor, so hide it here rather
+   than waiting for hydration to unmount it */
+html[data-booted='1'] #terminal {
+  display: none !important;
+}
+
+/* ═══ scrollbar · a measuring rule, not a widget ═══
+   The track carries tick marks like the edge of a ruler and the thumb is a
+   plain accent bar — no radius, because nothing else in this design has one.
+   Tokens, so it follows the exposure dial onto the light stops too. */
+html {
+  scrollbar-gutter: stable;
+  /* firefox */
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--bone) 3%, transparent);
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--bone) 12%, transparent) 0 1px,
+    transparent 1px 9px
+  );
+  border-left: 1px solid var(--line);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  min-height: 42px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent) 78%, var(--bone));
+  background-clip: content-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* horizontal scrollers get the ruler running the other way */
+::-webkit-scrollbar-track:horizontal {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bone) 12%, transparent) 0 1px,
+    transparent 1px 9px
+  );
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+
 /* ═══ glitch text · LOCKED treatment ═══ */
 .glitch {
   position: relative;
@@ -205,73 +304,150 @@ main {
   }
 }
 
-/* ═══ inspect · ambient by default, part of the design ═══ */
-body[data-inspect='ambient'] [data-x],
-body[data-inspect='full'] [data-x] {
+/* ═══ inspect · ambient by default, part of the design ═══
+   ambient = corner brackets + a drafting annotation on the top edge
+   full    = the same, plus outlines and solid label chips             */
+
+/*
+ * The crop marks are absolutely positioned, so they need a positioned ancestor —
+ * but forcing `position: relative` onto every [data-x] would clobber the fixed
+ * bar and strip and shove them into flow. InspectToggle marks only the elements
+ * that are statically positioned, and only those get a containing block.
+ */
+body[data-inspect='ambient'] [data-x][data-xpos],
+body[data-inspect='full'] [data-x][data-xpos] {
   position: relative;
 }
+
+/* corners 1 and 3, drawn by the element itself */
 body[data-inspect='ambient'] [data-x]::before,
 body[data-inspect='ambient'] [data-x]::after,
 body[data-inspect='full'] [data-x]::before,
 body[data-inspect='full'] [data-x]::after {
   content: '';
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   pointer-events: none;
   z-index: 3;
   border-style: solid;
   border-width: 0;
-  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: border-color 0.3s;
 }
 body[data-inspect='ambient'] [data-x]::before,
 body[data-inspect='full'] [data-x]::before {
-  top: -1px;
-  left: -1px;
+  top: var(--mark-inset);
+  left: var(--mark-inset);
   border-top-width: 1px;
   border-left-width: 1px;
 }
 body[data-inspect='ambient'] [data-x]::after,
 body[data-inspect='full'] [data-x]::after {
-  bottom: -1px;
-  right: -1px;
+  bottom: var(--mark-inset);
+  right: var(--mark-inset);
   border-bottom-width: 1px;
   border-right-width: 1px;
 }
+
+/* the injected overlay spans the box and supplies corners 2 and 4 plus the labels */
 .axl {
   position: absolute;
-  top: -1px;
-  right: 11px;
+  inset: 0;
   z-index: 4;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.axl::before,
+.axl::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-style: solid;
+  border-width: 0;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: border-color 0.3s;
+}
+.axl::before {
+  top: var(--mark-inset);
+  right: var(--mark-inset);
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.axl::after {
+  bottom: var(--mark-inset);
+  left: var(--mark-inset);
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+/* identifier rides the top-left, dimension the top-right — a drawing, not a tooltip */
+.axl b,
+.axl em {
+  position: absolute;
+  top: calc(var(--mark-inset) + 1px);
   font-family: var(--mono);
   font-size: 7.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent) 52%, transparent);
+  font-weight: 400;
   font-style: normal;
-  opacity: 0;
-  transition: opacity 0.3s, color 0.3s;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   white-space: nowrap;
+  transition: color 0.3s;
 }
+.axl b {
+  left: calc(var(--mark-inset) + 15px);
+  color: color-mix(in srgb, var(--bone) 34%, transparent);
+}
+.axl em {
+  right: calc(var(--mark-inset) + 15px);
+  color: color-mix(in srgb, var(--accent) 58%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
 body[data-inspect='ambient'] .axl {
-  opacity: 0.58;
+  opacity: 0.72;
 }
 body[data-inspect='ambient'] [data-x]:hover > .axl {
   opacity: 1;
-  color: var(--accent);
 }
+body[data-inspect='ambient'] [data-x]:hover > .axl::before,
+body[data-inspect='ambient'] [data-x]:hover > .axl::after,
+body[data-inspect='ambient'] [data-x]:hover::before,
+body[data-inspect='ambient'] [data-x]:hover::after {
+  border-color: var(--accent);
+}
+body[data-inspect='ambient'] [data-x]:hover > .axl b {
+  color: color-mix(in srgb, var(--bone) 72%, transparent);
+}
+
 body[data-inspect='full'] .axl {
   opacity: 1;
-  color: var(--void);
+}
+body[data-inspect='full'] .axl b,
+body[data-inspect='full'] .axl em {
+  top: var(--mark-inset);
   background: var(--accent);
-  padding: 1px 4px;
-  top: 0;
-  right: auto;
-  left: 0;
+  color: var(--void);
+  padding: 1px 5px;
+}
+body[data-inspect='full'] .axl b {
+  left: var(--mark-inset);
+}
+body[data-inspect='full'] .axl em {
+  right: var(--mark-inset);
 }
 body[data-inspect='full'] [data-x] {
-  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+@media (max-width: 620px) {
+  /* no room for annotations on a phone — the brackets carry it alone */
+  .axl b,
+  .axl em {
+    display: none;
+  }
 }
 
 /* ═══ marquee · LOCKED treatment ═══ */
@@ -289,12 +465,14 @@ body[data-inspect='full'] [data-x] {
 .mrow .trk {
   display: flex;
   width: max-content;
+  /* shift by exactly one copy — the frame it lands on is identical to the start */
   animation: slide var(--d, 26s) linear infinite;
 }
 .mrow:hover .trk {
   animation-play-state: paused;
 }
-.mrow .trk span {
+.mrow .trk .seg {
+  flex: 0 0 auto;
   font-weight: 800;
   letter-spacing: -0.04em;
   font-size: var(--fs, clamp(2rem, 7vw, 5.2rem));
@@ -309,17 +487,17 @@ body[data-inspect='full'] [data-x] {
 .mrow.rev .trk {
   animation-direction: reverse;
 }
-.mrow .trk span em {
+.mrow .trk .seg em {
   font-style: normal;
   color: var(--accent);
 }
-.mrow.inv .trk span em {
+.mrow.inv .trk .seg em {
   color: var(--sig);
 }
-.mrow.sm .trk span {
+.mrow.sm .trk .seg {
   --fs: clamp(1rem, 2.6vw, 1.75rem);
 }
-.mrow.xs .trk span {
+.mrow.xs .trk .seg {
   --fs: clamp(0.85rem, 1.7vw, 1.1rem);
 }
 .mrow .hint {
@@ -335,7 +513,7 @@ body[data-inspect='full'] [data-x] {
 }
 @keyframes slide {
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% / var(--k, 2)));
   }
 }
 
@@ -344,7 +522,7 @@ body[data-inspect='full'] [data-x] {
   :root {
     --spineX: 76px;
   }
-  .mrow .trk span {
+  .mrow .trk .seg {
     --fs: clamp(1.7rem, 8vw, 3.4rem);
   }
 }

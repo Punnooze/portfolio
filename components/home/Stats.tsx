@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '@/lib/SiteState'
 import './home.css'
+import { Decode } from '@/components/common/Decode'
 
 // TODO(content): replace with real figures before launch
 const FIGURES = [
@@ -63,7 +64,7 @@ export function Stats() {
 
   return (
     <section className="blk rail" data-x="section.stats">
-      <h2 className="big">The numbers, before the adjectives.</h2>
+      <Decode className="big">The numbers, before the adjectives.</Decode>
       <p className="lede">
         Counters run once when the block enters the viewport; the sparkline is scrubbed by scroll position.
       </p>

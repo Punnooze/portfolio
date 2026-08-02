@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ME } from '@/lib/site.config'
+import { Decode } from '@/components/common/Decode'
 
 export const metadata: Metadata = { title: `Work — ${ME.name}` }
 
@@ -12,7 +13,7 @@ export default function Work() {
   return (
     <section className="blk rail" data-x="section.work">
       <span className="mono">/work</span>
-      <h2 className="big">Four things worth explaining.</h2>
+      <Decode className="big">Four things worth explaining.</Decode>
       <p className="lede">
         This page is intentionally blank for now — the layout is the last thing left to design. The route,
         its metadata and its place in the menu already exist, so nothing else has to change when it lands.

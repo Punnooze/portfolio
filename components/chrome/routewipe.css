@@ -1,0 +1,22 @@
+.routewipe {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  pointer-events: none;
+}
+.routewipe.on { display: flex; }
+.routewipe i {
+  flex: 1;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.routewipe.cover i { transform: scaleY(1); }
+/* opens from the opposite edge, so the motion reads as a pass rather than a bounce */
+.routewipe.lift i { transform: scaleY(0); transform-origin: top; }
+
+@media (prefers-reduced-motion: reduce) {
+  .routewipe { display: none !important; }
+}

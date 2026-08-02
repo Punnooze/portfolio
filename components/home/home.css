@@ -2,15 +2,34 @@
 .hero {
   min-height: calc(100svh - var(--bar));
   display: grid; align-items: center; position: relative; overflow: hidden;
+  /* the ascii field is the hero's texture — the page weave would fight it */
+  background: var(--void);
 }
 .bed {
   position: absolute; inset: 0; z-index: 0; margin: 0; white-space: pre; overflow: hidden;
-  font-family: var(--mono); color: color-mix(in srgb, var(--accent) 24%, transparent);
+  font-family: var(--mono); color: color-mix(in srgb, var(--accent) 20%, transparent);
   user-select: none; pointer-events: none;
 }
+/*
+ * The field fills the screen. Two radials, no directional wash: glyphs stay
+ * visible across ~90% of the viewport and only fall off at the true edges, with
+ * a soft local pool under the type so the smaller lines keep their contrast.
+ */
 .bedmask {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse 70% 60% at 22% 46%, transparent 20%, var(--void) 82%);
+  background:
+    radial-gradient(
+      ellipse 54% 48% at 27% 58%,
+      color-mix(in srgb, var(--void) 76%, transparent) 0%,
+      color-mix(in srgb, var(--void) 40%, transparent) 46%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 150% 150% at 50% 45%,
+      transparent 0%,
+      transparent 74%,
+      color-mix(in srgb, var(--void) 94%, transparent) 100%
+    );
 }
 .heroIn {
   position: relative; z-index: 2; display: grid; gap: 18px;
@@ -23,8 +42,13 @@
 .heroName .ln { display: block; }
 .heroName .ln > span {
   display: inline-block;
-  transition: font-weight 0.1s linear, transform 0.16s ease-out;
+  /* scaling from the left keeps each glyph anchored to the one before it, so the
+     word grows outward instead of every letter swelling around its own centre */
+  transform-origin: left center;
+  transition: font-weight 0.12s linear, transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
+  will-change: transform;
 }
+
 .manifesto {
   margin: 0; font-size: clamp(15px, 2.1vw, 22px); letter-spacing: -0.015em;
   color: color-mix(in srgb, var(--bone) 74%, transparent); max-width: 34ch; text-wrap: balance;
@@ -110,6 +134,22 @@
   .term { max-height: 400px; }
 }
 @media (max-width: 620px) {
+  .bedmask {
+    background:
+      radial-gradient(
+        ellipse 78% 40% at 50% 52%,
+        color-mix(in srgb, var(--void) 80%, transparent) 0%,
+        color-mix(in srgb, var(--void) 42%, transparent) 52%,
+        transparent 82%
+      ),
+      radial-gradient(
+        ellipse 160% 150% at 50% 45%,
+        transparent 0%,
+        transparent 78%,
+        color-mix(in srgb, var(--void) 92%, transparent) 100%
+      );
+  }
+
   .heroIn { gap: 14px; padding-block: 5vh; }
   .heroName { font-size: clamp(2.6rem, 17vw, 4.4rem); line-height: 0.86; }
   .manifesto { font-size: 15.5px; max-width: none; }

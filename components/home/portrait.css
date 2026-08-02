@@ -1,0 +1,57 @@
+.portrait {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--void2);
+  line-height: 0;
+  cursor: none;
+}
+.pshot {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* the photo sits in the palette rather than fighting it */
+  filter: grayscale(1) contrast(1.06) brightness(0.94) sepia(0.22) hue-rotate(-12deg);
+}
+/*
+ * The layer owns the ground; the glyphs live in a child.
+ *
+ * Painting order matters here: an element's own background is drawn *below* its
+ * descendants, so a gradient clipped to text on this element would sit under any
+ * ground we add and vanish. Putting the type in a child paints it on top.
+ */
+.pglyph {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  white-space: pre;
+  font-family: var(--mono);
+  background: var(--void);
+  user-select: none;
+  overflow: hidden;
+}
+.pglyph-ink {
+  display: block;
+  color: transparent;
+  background-image: linear-gradient(165deg, var(--accent), var(--bone) 55%, var(--sig));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.pgrain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--bone) 6%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+}
+.pcap {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}

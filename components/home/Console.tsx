@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useNavigate } from '@/components/chrome/RouteWipe'
 import { HOST, INSPECT_MODES, ME, ROUTES, STOPS, USER, type InspectMode } from '@/lib/site.config'
 import { useSite } from '@/lib/SiteState'
 import './home.css'
+import { Decode } from '@/components/common/Decode'
 
 type Line = { cls: 'echo' | 'out' | 'err' | 'dim'; html: string }
 
@@ -26,7 +27,7 @@ const FILESYS: Record<string, string> = {
 export const ASCII_EVENT = 'pp:ascii-cols'
 
 export function Console() {
-  const router = useRouter()
+  const navigate = useNavigate()
   const { setStop, setInspect, stopKey, inspect } = useSite()
   const [lines, setLines] = useState<Line[]>([
     { cls: 'out', html: 'shell still attached from boot. <i>help</i> for commands.' },
@@ -93,15 +94,15 @@ export function Console() {
           return print('err', `open: ${esc(a || '')}: no such route — try \`ls\``)
         }
         print('out', `<u>ok</u> routing to <i>${esc(key)}</i>`)
-        router.push(key)
+        navigate(key)
       },
     },
     theme: {
-      arg: '<ember|clay|vellum>',
+      arg: '<ember|clay|vellum|newsprint>',
       help: 'turn the exposure dial',
       run: (a) => {
         const i = STOPS.findIndex((s) => s.key === a)
-        if (i < 0) return print('err', `theme: unknown stop — currently <i>${stopKey}</i>`)
+        if (i < 0) return print('err', `theme: ember, clay, vellum or newsprint — currently <i>${stopKey}</i>`)
         setStop(i)
         print('out', `<u>ok</u> exposure → <i>${a}</i>`)
       },
@@ -188,7 +189,7 @@ export function Console() {
   return (
     <section className="blk rail" id="console" data-x="section.console">
       <span className="mono">/index · console</span>
-      <h2 className="big">The shell that booted this is still running.</h2>
+      <Decode className="big">The shell that booted this is still running.</Decode>
       <p className="lede">
         Same prompt as the landing, except now it takes your input and the commands drive the real site.
         Change the palette, switch routes, re-dither the portrait. Type <code className="font-mono text-accent">help</code>.

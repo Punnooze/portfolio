@@ -14,7 +14,80 @@
 .brand { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; }
 .brand b { color: var(--bone); font-weight: 600; }
 .brand i { color: var(--accent); font-style: normal; }
+.wordmark {
+  appearance: none; background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; text-decoration: none; cursor: pointer;
+  border-bottom: 1px solid transparent; transition: border-color 0.2s, color 0.2s;
+}
+.wordmark:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.wordmark:hover b { color: var(--accent); }
 .barspace { flex: 1; }
+
+/* ══ breadcrumb · hover the route and the rest of the tree unfurls ══ */
+.crumb {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  min-width: 0;
+}
+.crumbnow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  cursor: default;
+  color: var(--soft);
+  transition: color 0.2s;
+}
+.crumb:hover .crumbnow,
+.crumb:focus-within .crumbnow { color: var(--accent); }
+.crumbnow .caret {
+  font-style: normal;
+  font-size: 9px;
+  transition: transform 0.3s cubic-bezier(0.16, 0.9, 0.2, 1);
+}
+.crumb:hover .crumbnow .caret,
+.crumb:focus-within .crumbnow .caret { transform: rotate(-180deg); }
+
+.crumbalt {
+  display: inline-flex;
+  align-items: baseline;
+  overflow: hidden;
+  max-width: 0;
+  /* max-width carries the reveal so the bar's layout never jumps on hover */
+  transition: max-width 0.45s cubic-bezier(0.16, 0.9, 0.2, 1);
+}
+.crumb:hover .crumbalt,
+.crumb:focus-within .crumbalt { max-width: 34ch; }
+
+.crumbalt button {
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 0 0 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--bone) 40%, transparent);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.3s, transform 0.35s cubic-bezier(0.16, 0.9, 0.2, 1), color 0.2s;
+}
+.crumbalt button::before {
+  content: '/';
+  color: color-mix(in srgb, var(--bone) 22%, transparent);
+  margin-right: 6px;
+}
+.crumb:hover .crumbalt button,
+.crumb:focus-within .crumbalt button { opacity: 1; transform: none; }
+.crumbalt button:hover { color: var(--accent); }
+.crumbalt button:hover::before { color: var(--accent); }
+
+@media (max-width: 760px) {
+  /* no hover to unfurl with, and no room for it either */
+  .crumb { display: none; }
+}
 
 .burger { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; }
 .burger i { display: block; width: 17px; height: 1.5px; background: var(--bone); transition: width 0.3s; }
@@ -47,19 +120,49 @@
   transform: translateY(100%);
 }
 .strip.up { transform: none; transition: transform 0.55s cubic-bezier(0.16, 0.9, 0.2, 1); }
-.strip .trk { display: flex; width: max-content; animation: slide 30s linear infinite; }
-.strip .trk span {
-  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
-  white-space: nowrap; padding-inline: 20px; color: var(--soft); border-right: 1px solid var(--line);
+.strip .trk { display: flex; width: max-content; animation: slide var(--d, 34s) linear infinite; }
+.strip .seg { display: flex; flex: 0 0 auto; }
+.strip .seg > i {
+  font-family: var(--mono); font-size: 9.5px; font-style: normal; letter-spacing: 0.1em;
+  text-transform: uppercase; white-space: nowrap; padding-inline: 20px; color: var(--soft);
+  border-right: 1px solid var(--line);
 }
-.strip .trk span b { color: var(--bone); font-weight: 500; }
-.strip .trk span i { color: var(--accent); font-style: normal; }
+.strip .seg > i b { color: var(--bone); font-weight: 500; }
+.strip .seg > i i { color: var(--accent); font-style: normal; }
 
 /* ══ full-screen menu · LOCKED build ══ */
 #menu {
   position: fixed; inset: 0; z-index: 80;
-  background: color-mix(in srgb, var(--void) 96%, transparent);
+  /* opaque: the ground is the name below, not the page behind */
+  background: var(--void);
   display: grid; grid-template-rows: var(--bar) 1fr auto;
+  overflow: hidden;
+}
+#menu .mghost {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  align-content: center;
+  padding-inline: clamp(16px, 4vw, 44px);
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.16, 0.9, 0.2, 1);
+}
+#menu .mghost span {
+  display: block;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  font-size: clamp(5rem, 19vw, 17rem);
+  color: color-mix(in srgb, var(--bone) 6%, transparent);
+  white-space: nowrap;
+}
+/* everything real sits above the watermark */
+#menu .mtop,
+#menu .mbody,
+#menu .mfoot {
+  position: relative;
+  z-index: 1;
 }
 #menu .mtop { display: flex; align-items: center; }
 #menu .mbody { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: clamp(18px, 4vw, 60px); align-items: center; }
@@ -72,14 +175,46 @@
 .mitem .w {
   font-weight: 800; letter-spacing: -0.05em; line-height: 0.96;
   font-size: clamp(2rem, 7.4vw, 5.4rem);
+  /* rests dim, so both brightening and colouring have somewhere to go */
+  color: color-mix(in srgb, var(--bone) 58%, transparent);
   transition: color 0.2s, transform 0.3s cubic-bezier(0.16, 0.9, 0.2, 1);
 }
-.mitem:hover .w, .mitem:focus-visible .w { color: var(--accent); transform: translateX(14px); }
-.mitem[aria-current='true'] .n { color: var(--accent); }
+
+/* hover / keyboard focus = brighter and it moves. no accent. */
+.mitem:hover .w,
+.mitem:focus .w,
+.mitem:focus-visible .w {
+  color: var(--bone);
+  transform: translateX(14px);
+}
+
+/* the route you are actually on = accent and a marker, and it does not move */
+.mitem[aria-current='true'] .w {
+  color: var(--accent);
+}
+.mitem[aria-current='true'] .n {
+  color: var(--accent);
+}
+.mitem[aria-current='true'] .n::before {
+  content: '▍';
+  margin-right: 5px;
+}
+.mitem[aria-current='true'] .sub { max-height: 20px; }
+/* hovering the current route keeps it accent — brightness is the hover signal,
+   colour is the location signal, and they must not swap places */
+.mitem[aria-current='true']:hover .w,
+.mitem[aria-current='true']:focus .w {
+  color: color-mix(in srgb, var(--accent) 78%, var(--bone));
+}
 .mitem .sub {
   grid-column: 2; font-family: var(--mono); font-size: 9px; letter-spacing: 0.13em;
-  text-transform: uppercase; color: var(--soft); max-height: 0; overflow: hidden; transition: max-height 0.3s;
+  text-transform: uppercase; max-height: 0; overflow: hidden;
+  color: color-mix(in srgb, var(--accent) 80%, transparent);
+  transition: max-height 0.3s, color 0.2s;
 }
+.mitem:hover .sub,
+.mitem:focus .sub,
+.mitem[aria-current='true'] .sub { color: var(--accent); }
 .mitem:hover .sub, .mitem:focus-visible .sub { max-height: 20px; }
 #menu .peek {
   border: 1px solid var(--line); background: var(--void2); padding: 14px;
@@ -125,4 +260,58 @@
 @media (prefers-reduced-motion: reduce) {
   .strip .trk { animation: none; }
   .dial .knob { transition: none; }
+}
+
+/* ══ cursor · an accent dot instead of the system pointer ══ */
+.cursor {
+  position: fixed; top: 0; left: 0; z-index: 200; pointer-events: none;
+  width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
+  opacity: 0; transition: opacity 0.25s, width 0.18s ease-out, height 0.18s ease-out,
+    background-color 0.2s, box-shadow 0.2s;
+  will-change: transform;
+}
+.cursor.vis { opacity: 1; }
+.cursor.hot {
+  width: 28px; height: 28px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* the dot replaces the arrow, but text fields keep their caret */
+  body { cursor: none; }
+  a, button, [role='button'], [role='slider'] { cursor: none; }
+  input, textarea { cursor: text; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor { transition: opacity 0.25s; }
+}
+
+/* ══ the glyph trail behind the cursor ══ */
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+  pointer-events: none;
+}
+.cursor-trail span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.cursor-trail span.lit {
+  animation: trailfade 620ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes trailfade {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-trail { display: none; }
 }

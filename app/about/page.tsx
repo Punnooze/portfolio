@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Marquee } from '@/components/home/Marquee'
 import { Portrait } from '@/components/home/Portrait'
 import { ME } from '@/lib/site.config'
+import { Decode } from '@/components/common/Decode'
 
 export const metadata: Metadata = { title: `About — ${ME.name}` }
 
@@ -10,7 +11,7 @@ export default function About() {
     <>
       <section className="blk rail pb-6">
         <span className="mono">/about</span>
-        <h2 className="big">The quiet parts.</h2>
+        <Decode className="big">The quiet parts.</Decode>
       </section>
 
       <Marquee
@@ -26,7 +27,7 @@ export default function About() {
 
       <section className="blk rail">
         <div
-          className="grid items-start gap-6 md:grid-cols-[minmax(200px,300px)_1fr] md:gap-12"
+          className="grid items-start gap-6 md:grid-cols-[minmax(220px,340px)_1fr] md:gap-12"
           data-x="section.about"
         >
           <Portrait />

@@ -1,10 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
-import { ME, ROUTES } from '@/lib/site.config'
+import { usePathname } from 'next/navigation'
+import { HANDLE, ME, ROUTES } from '@/lib/site.config'
 import { useSite, useReducedMotion } from '@/lib/SiteState'
 import { routeThumb } from '@/lib/ascii'
+import { useNavigate } from './RouteWipe'
 import './chrome.css'
 
 const SCRAMBLE = '▓▒░#@%&*+=-/\\'
@@ -20,13 +21,14 @@ const META: Record<string, [string, string][]> = {
 export function Menu() {
   const { menuOpen, setMenuOpen } = useSite()
   const reduce = useReducedMotion()
-  const router = useRouter()
+  const navigate = useNavigate()
   const path = usePathname()
   // null means "follow the current route"; arrow keys and hover take over from there
   const [picked, setPicked] = useState<number | null>(null)
   const [scrambled, setScrambled] = useState<string[] | null>(null)
   const words = scrambled ?? ROUTES.map((r) => r.label)
   const items = useRef<(HTMLButtonElement | null)[]>([])
+  const ghost = useRef<HTMLDivElement>(null)
 
   /* ⌘K anywhere */
   useEffect(() => {
@@ -66,6 +68,19 @@ export function Menu() {
     return () => cancelAnimationFrame(raf)
   }, [menuOpen, reduce])
 
+  useEffect(() => {
+    if (!menuOpen || reduce) return
+    const onMove = (e: PointerEvent) => {
+      const g = ghost.current
+      if (!g) return
+      const x = (e.clientX / innerWidth - 0.5) * 26
+      const y = (e.clientY / innerHeight - 0.5) * 14
+      g.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+    }
+    addEventListener('pointermove', onMove, { passive: true })
+    return () => removeEventListener('pointermove', onMove)
+  }, [menuOpen, reduce])
+
   const routeIdx = Math.max(0, ROUTES.findIndex((r) => r.path === path))
   const idx = picked ?? routeIdx
 
@@ -83,9 +98,9 @@ export function Menu() {
     (to: string) => {
       setMenuOpen(false)
       setPicked(null)
-      router.push(to)
+      navigate(to)
     },
-    [router, setMenuOpen],
+    [navigate, setMenuOpen],
   )
 
   useEffect(() => {
@@ -105,8 +120,19 @@ export function Menu() {
 
   return (
     <div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+      {/* the name as the menu's ground — deliberate, rather than whatever page
+          happened to be showing through a translucent panel */}
+      <div className="mghost" aria-hidden="true" ref={ghost}>
+        <span>PUNNOOSE</span>
+        <span>PUNNEN</span>
+      </div>
+
       <div className="mtop rail">
-        <span className="brand"><b>{ME.name.split(' ')[0].toLowerCase()}.p</b></span>
+        <span className="brand">
+          <button className="wordmark" onClick={() => go('/')} aria-label="Home">
+            <b>{HANDLE}</b>
+          </button>
+        </span>
         <span className="barspace" />
         <button
           className="ghost"

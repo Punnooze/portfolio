@@ -2,11 +2,14 @@ import type { Metadata, Viewport } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { SiteState } from '@/lib/SiteState'
+import { Cursor } from '@/components/chrome/Cursor'
+import { RouteWipe } from '@/components/chrome/RouteWipe'
+import { NoFlash } from '@/components/chrome/NoFlash'
 import { TopBar } from '@/components/chrome/TopBar'
 import { Menu } from '@/components/chrome/Menu'
 import { StatusStrip } from '@/components/chrome/StatusStrip'
-import { Landing } from '@/components/sequence/Landing'
-import { Boot } from '@/components/sequence/Boot'
+import { Terminal } from '@/components/sequence/Terminal'
+import { Wipe } from '@/components/sequence/Wipe'
 import { HOST, ME } from '@/lib/site.config'
 import './globals.css'
 
@@ -28,15 +31,24 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body data-inspect="ambient">
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      // NoFlash mutates these before React hydrates — that is the point of it
+      suppressHydrationWarning
+    >
+      <body data-inspect="ambient" suppressHydrationWarning>
+        <NoFlash />
         <SiteState>
-          <Landing />
-          <Boot />
-          <TopBar />
-          <Menu />
-          <main>{children}</main>
-          <StatusStrip />
+          <RouteWipe>
+            <Terminal />
+            <Wipe />
+            <TopBar />
+            <Menu />
+            <main>{children}</main>
+            <StatusStrip />
+            <Cursor />
+          </RouteWipe>
         </SiteState>
       </body>
     </html>

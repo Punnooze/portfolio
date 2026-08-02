@@ -4,7 +4,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useState,
   useSyncExternalStore, type ReactNode,
 } from 'react'
-import { INSPECT_MODES, STOPS, type InspectMode, type StopKey } from './site.config'
+import { INSPECT_MODES, STOPS, isLight, type InspectMode, type StopKey } from './site.config'
 
 /* ══════════════════════════════════════════════════════════════
    Persisted preferences live in an external store rather than in
@@ -78,7 +78,7 @@ function write(next: Partial<Prefs>) {
 
 /* ══════════════════════════════════════════════════════════════ */
 
-type Phase = 'landing' | 'booting' | 'ready'
+type Phase = 'terminal' | 'wipe' | 'ready'
 
 type Ctx = {
   /** index into STOPS — the exposure dial position */
@@ -89,7 +89,9 @@ type Ctx = {
   setInspect: (m: InspectMode) => void
   cycleInspect: () => void
   phase: Phase
-  runBoot: () => void
+  /** terminal finished and the visitor pressed enter */
+  startWipe: () => void
+  /** the wipe finished covering the screen */
   finishBoot: () => void
   menuOpen: boolean
   setMenuOpen: (v: boolean) => void
@@ -101,12 +103,12 @@ export function SiteState({ children }: { children: ReactNode }) {
   const prefs = useSyncExternalStore(subscribe, getSnapshot, () => SERVER_PREFS)
   const { stop, inspect } = prefs
 
-  const [booting, setBooting] = useState(false)
+  const [wiping, setWiping] = useState(false)
   const [done, setDone] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
   // a visitor who already booted this session skips the gate entirely
-  const phase: Phase = prefs.booted || done ? 'ready' : booting ? 'booting' : 'landing'
+  const phase: Phase = prefs.booted || done ? 'ready' : wiping ? 'wipe' : 'terminal'
 
   /* tokens live on :root, so plain CSS and Tailwind utilities both read them */
   useEffect(() => {
@@ -116,7 +118,7 @@ export function SiteState({ children }: { children: ReactNode }) {
       root.style.setProperty(`--${k}`, s[k])
     }
     root.dataset.stop = s.key
-    root.style.colorScheme = s.key === 'vellum' ? 'light' : 'dark'
+    root.style.colorScheme = isLight(s.key) ? 'light' : 'dark'
   }, [stop])
 
   useEffect(() => {
@@ -142,7 +144,7 @@ export function SiteState({ children }: { children: ReactNode }) {
     setInspect(INSPECT_MODES[(INSPECT_MODES.indexOf(inspect) + 1) % INSPECT_MODES.length])
   }, [inspect, setInspect])
 
-  const runBoot = useCallback(() => setBooting(true), [])
+  const startWipe = useCallback(() => setWiping(true), [])
 
   const finishBoot = useCallback(() => {
     write({ booted: true })
@@ -153,10 +155,10 @@ export function SiteState({ children }: { children: ReactNode }) {
     () => ({
       stop, setStop, stopKey: STOPS[stop].key,
       inspect, setInspect, cycleInspect,
-      phase, runBoot, finishBoot,
+      phase, startWipe, finishBoot,
       menuOpen, setMenuOpen,
     }),
-    [stop, setStop, inspect, setInspect, cycleInspect, phase, runBoot, finishBoot, menuOpen],
+    [stop, setStop, inspect, setInspect, cycleInspect, phase, startWipe, finishBoot, menuOpen],
   )
 
   return <SiteCtx.Provider value={value}>{children}</SiteCtx.Provider>
