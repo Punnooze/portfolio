@@ -36,7 +36,9 @@
   padding-block: 7vh; justify-items: start;
 }
 .heroName {
-  margin: 0; font-weight: 800; letter-spacing: -0.055em; line-height: 0.84;
+  /* must equal WGHT_REST in Hero.tsx — the script paints this same weight at rest,
+     and when the two disagreed the hero loaded bold and corrected itself on hover */
+  margin: 0; font-weight: 340; letter-spacing: -0.055em; line-height: 0.84;
   font-size: clamp(3rem, 13.5vw, 9.5rem);
 }
 .heroName .ln { display: block; }
@@ -45,7 +47,10 @@
   /* scaling from the left keeps each glyph anchored to the one before it, so the
      word grows outward instead of every letter swelling around its own centre */
   transform-origin: left center;
-  transition: font-weight 0.12s linear, transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* transform only: interpolating a variable font's weight re-shapes the line on
+     every frame, which no amount of rAF batching can remove. Hero.tsx lands the
+     weight in quantised steps instead */
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
   will-change: transform;
 }
 
@@ -53,14 +58,11 @@
   margin: 0; font-size: clamp(15px, 2.1vw, 22px); letter-spacing: -0.015em;
   color: color-mix(in srgb, var(--bone) 74%, transparent); max-width: 34ch; text-wrap: balance;
 }
-.manifesto b {
-  color: var(--accent); font-weight: 600; display: inline-block; min-width: 5.5ch;
-  clip-path: inset(0 0 -10% 0); transition: clip-path 0.3s;
-}
-.manifesto b.swap { clip-path: inset(0 0 100% 0); }
-.herofoot { display: flex; gap: 20px; align-items: baseline; flex-wrap: wrap; padding-top: 6px; }
-.herofoot .live { color: var(--olive); }
-.herofoot .sep { color: var(--line); }
+.manifesto b { color: var(--accent); font-weight: 600; }
+/* the whole clause swaps, not one word, so it has to stay a wrapping inline —
+   clip-path needs a block box, hence opacity instead */
+.manifesto .rot { transition: opacity 0.28s; }
+.manifesto .rot.swap { opacity: 0; }
 
 /* ══ stats · bento ══
    Four columns, cells claiming different amounts of it. Sizes are deliberate:
@@ -228,9 +230,13 @@
 }
 
 /* ══ console · a working shell, wired to the real site ══ */
+#console { position: relative; z-index: 3; }
+
 .term {
+  position: relative;
   border: 1px solid var(--line); background: var(--void2);
-  display: flex; flex-direction: column; min-height: 340px; max-height: 460px;
+  display: flex; flex-direction: column;
+  height: clamp(440px, 66vh, 720px);
 }
 .thead { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--line); }
 .thead .dots { display: flex; gap: 5px; }
@@ -243,7 +249,13 @@
 .tbody {
   flex: 1; overflow-y: auto; overflow-x: auto; padding: 13px 15px;
   font-family: var(--mono); font-size: clamp(10.5px, 1.05vw, 12.5px); line-height: 1.85; cursor: text;
+  /* room under the prompt, so the last line is never against the frame */
+  padding-bottom: 26px;
 }
+
+/* the shell scrolls with the same overlay scrollbar as the page: thin, accent,
+   and gone when nobody is scrolling */
+.tbody { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 .tbody > div { white-space: pre-wrap; word-break: break-word; }
 .tbody .echo { color: var(--bone); }
 .tbody .out { color: color-mix(in srgb, var(--bone) 68%, transparent); }
@@ -252,30 +264,48 @@
 .tbody .out u { color: var(--olive); text-decoration: none; }
 .tbody .err { color: var(--sig); }
 .tbody .dim { color: color-mix(in srgb, var(--bone) 32%, transparent); }
+/* the wordmark needs its own leading — the transcript's 1.85 pulls the rows apart
+   and the word stops being a word */
+.tbody .art {
+  /* 0.95 and not 1: block glyphs fill the whole em box, so anything above 1 opens
+     hairline gaps between the rows and the letters stop being solid */
+  font-size: 12px; line-height: 0.95; letter-spacing: 0; margin: 4px 0 12px;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+}
+.tbody .art i { color: var(--accent); font-style: normal; }
+.tbody .art u { color: var(--olive); text-decoration: none; }
 .tbody table { border-collapse: collapse; }
 .tbody table td { padding: 0 18px 0 0; vertical-align: top; }
 .tbody table td:first-child { color: var(--accent); white-space: nowrap; }
-.tline {
-  display: flex; align-items: baseline; gap: 8px; padding: 10px 15px;
-  border-top: 1px solid var(--line); font-family: var(--mono); font-size: clamp(10.5px, 1.05vw, 12.5px);
-}
+.tline { display: flex; align-items: baseline; gap: 8px; font: inherit; }
 .tline .ps { white-space: nowrap; }
 .tline input {
   flex: 1; background: transparent; border: 0; outline: 0; color: var(--bone);
   font-family: var(--mono); font-size: inherit; caret-color: var(--accent); min-width: 40px;
 }
 .tline input::placeholder { color: color-mix(in srgb, var(--bone) 26%, transparent); }
-.tfoot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.tfoot button {
-  appearance: none; background: transparent; border: 1px solid var(--line); cursor: pointer;
-  color: var(--soft); font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; padding: 4px 8px;
+.tfoot { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 13px; }
+.tfoot-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 34%, transparent); margin-right: 3px;
 }
-.tfoot button:hover { color: var(--accent); border-color: var(--accent); }
+/* every one of these runs and does something visible from this page — `ascii` was
+   in here and only affects the portrait on /about */
+.tfoot button {
+  appearance: none; background: transparent; cursor: pointer; padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--bone) 20%, transparent);
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.tfoot button:hover, .tfoot button:focus-visible {
+  color: var(--void); border-color: var(--accent); background: var(--accent);
+}
 
 @media (max-width: 1080px) {
   .heroName { font-size: clamp(2.8rem, 12vw, 6.4rem); }
   .manifesto { font-size: clamp(15px, 2.4vw, 19px); }
-  .term { max-height: 400px; }
+  .term { height: clamp(400px, 60vh, 560px); }
 }
 @media (max-width: 620px) {
   .bedmask {
@@ -297,8 +327,6 @@
   .heroIn { gap: 14px; padding-block: 5vh; }
   .heroName { font-size: clamp(2.6rem, 17vw, 4.4rem); line-height: 0.86; }
   .manifesto { font-size: 15.5px; max-width: none; }
-  .herofoot { gap: 10px 14px; }
-  .herofoot .sep { display: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat { padding: 14px; }
   .stat b { font-size: clamp(1.6rem, 8vw, 2.2rem); }

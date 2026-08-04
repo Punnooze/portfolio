@@ -21,11 +21,10 @@ const CHIPS = [
   { label: 'linkedin ↗', href: ME.linkedin, kind: 'solid' },
   { label: 'résumé.pdf ↓', href: ME.resume, kind: 'line' },
   { label: 'bengaluru · ist', href: null, kind: 'line' },
-  { label: 'open to roles', href: null, kind: 'dot' },
 ] as const
 
-const G = 2200 // px/s²
-const BOUNCE = 0.42
+const G = 3200 // px/s²
+const BOUNCE = 0.3
 const AIR = 0.999
 const GROUND = 0.86
 
@@ -147,7 +146,8 @@ function Pit() {
         w,
         h,
         x: Math.max(0, (W - w) * LANE[i % LANE.length]),
-        y: -140 - i * 210,
+        // a short stagger — the whole pile is down in about a second
+        y: -70 - i * 70,
         vx: DRIFT[i % DRIFT.length],
         vy: 0,
         rot: 0,
@@ -180,7 +180,6 @@ function Pit() {
           b.y = H - b.h
           b.vy = -b.vy * BOUNCE
           b.vx *= GROUND
-          if (Math.abs(b.vy) < 40) b.vy = 0
         }
       }
 
@@ -213,11 +212,42 @@ function Pit() {
         }
       }
 
+      /*
+       * Resting contact. A body that is supported — by the floor or by another
+       * body — and moving slower than one frame of gravity can never settle on
+       * its own: gravity adds G*dt every frame and the bounce hands most of it
+       * back, so it buzzes for ever and the loop never sleeps. Threshold has to
+       * be derived from G, not a constant, or raising gravity re-breaks it.
+       */
+      const REST = G * dt * 1.7
+      for (const b of bodies) {
+        if (b.held) continue
+        const supported =
+          b.y + b.h >= H - 0.5 ||
+          bodies.some(
+            (o) =>
+              o !== b &&
+              Math.abs(b.y + b.h - o.y) < 1.5 &&
+              b.x < o.x + o.w &&
+              b.x + b.w > o.x,
+          )
+        if (!supported) continue
+        if (Math.abs(b.vy) < REST) b.vy = 0
+        if (Math.abs(b.vx) < 6) b.vx = 0
+      }
+
       let moving = false
       for (const b of bodies) {
         const target = Math.max(-14, Math.min(14, b.vx * 0.02))
         b.rot += (target - b.rot) * 0.15
-        if (b.held || Math.abs(b.vx) > 3 || Math.abs(b.vy) > 3 || b.y + b.h < H - 1) moving = true
+        /*
+         * Velocity alone decides this. An earlier version also kept the loop
+         * alive while a body was off the floor — but a chip resting on top of
+         * another chip is legitimately off the floor for ever, so the pit never
+         * slept and burned frames for the life of the page. Anything that can
+         * put a resting body back in motion (a drag, a resize) calls wake().
+         */
+        if (b.held || Math.abs(b.vx) > 3 || Math.abs(b.vy) > 3) moving = true
       }
       return moving
     }

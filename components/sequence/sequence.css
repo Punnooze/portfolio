@@ -7,6 +7,16 @@
 }
 #terminal { z-index: 90; cursor: pointer; }
 
+/* the banner: its own leading and size. 0.95 keeps the block rows touching — the
+   log's 1.95 would open gaps straight through the letters */
+.lg .art {
+  font-size: 12px; line-height: 0.95; letter-spacing: 0; white-space: pre;
+  margin: 6px 0 12px; color: color-mix(in srgb, var(--bone) 62%, transparent);
+  overflow-x: auto;
+}
+.lg .art i { color: var(--accent); font-style: normal; }
+.lg .art u { color: var(--olive); text-decoration: none; }
+
 .ps { color: var(--olive); }
 .ps b { color: var(--accent); font-weight: 500; }
 .cr {

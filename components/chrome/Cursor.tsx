@@ -51,9 +51,19 @@ export function Cursor() {
       const s = trail[nib++ % POOL]
       s.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
       s.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`
-      s.classList.remove('lit')
-      void s.offsetWidth // restart the fade
-      s.classList.add('lit')
+      /*
+       * Restarted through the Web Animations API. The classList-remove /
+       * offsetWidth-read / classList-add trick works, but that read forces a
+       * synchronous layout of the whole document on every drop — several times a
+       * second while the pointer moves, which is exactly the kind of jitter this
+       * trail is supposed to be too cheap to cause.
+       */
+      s.getAnimations().forEach((a) => a.cancel())
+      s.animate([{ opacity: 0.85 }, { opacity: 0 }], {
+        duration: 620,
+        easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)',
+        fill: 'forwards',
+      })
     }
 
     const move = (e: PointerEvent) => {
@@ -62,7 +72,7 @@ export function Cursor() {
       drop(e.clientX, e.clientY)
       setOn(true)
       const t = e.target as Element | null
-      const next = Boolean(t?.closest?.('a, button, input, textarea, [role="button"], [role="slider"]'))
+      const next = Boolean(t?.closest?.('a, button, input, textarea, [role="button"], [role="slider"], .vault'))
       if (next !== hot) {
         hot = next
         el.classList.toggle('hot', next)

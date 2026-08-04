@@ -111,7 +111,7 @@ export function Stats() {
         <Cell className="b-live" label="right now">
           <div className="b-livewrap">
             <span className="dot" />
-            <b>open to roles</b>
+            <b>shipping product</b>
           </div>
           <span className="b-clock">{clock} IST</span>
         </Cell>

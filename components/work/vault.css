@@ -1,0 +1,958 @@
+/* ══ the vault · /work ══════════════════════════════════════════════
+   A ring of alcoves seen from inside it. Two nested transforms do all the
+   work: the ring turns (--yaw), the camera walks (--dz). Every dimension
+   comes from Vault.tsx as a px var, because the geometry is derived from
+   how many projects exist — never hardcode a count or a radius here.
+
+   --t is the walk, 0 in the room and 1 in the bay. It drives the bay
+   surfaces and the flat case layer, so one number keeps them in step. */
+
+.vt-pane {
+  position: relative;
+  cursor: grab;
+  /* the vertical axis stays the page's on touch — the button opens a case there.
+     pan-y also means a horizontal touch drag never reaches the browser as a
+     navigation gesture; overscroll-behavior does the same job for a trackpad. */
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  outline-offset: -2px;
+}
+.vt-pane[data-held] {
+  cursor: grabbing;
+}
+
+/*
+ * Chrome and `perspective`, twice bitten:
+ *   1. perspective and overflow:hidden on the SAME element mis-projects that
+ *      element's 3D children — the scene rendered ~1470px left of its own box.
+ *   2. overflow:hidden on the containing block of a flat sibling, with a
+ *      perspective inside it, mis-places the sibling the same way.
+ * So the clip gets its own element, wrapping the stage and nothing else, and the
+ * case stays a child of the unclipped pane.
+ */
+.vt-clip {
+  overflow: hidden;
+}
+
+.vault {
+  position: relative;
+  /* taller while a case is open: reading needs the room the room was using */
+  height: clamp(460px, 68vh, 820px);
+  perspective: var(--persp, 700px);
+  perspective-origin: 50% 47%;
+  background:
+    radial-gradient(
+      85% 65% at 50% 52%,
+      color-mix(in srgb, var(--sig) 20%, transparent),
+      transparent 72%
+    ),
+    var(--void);
+  transition: background-color 0.5s ease, height 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.vt-win[data-open] .vault {
+  height: clamp(500px, 72vh, 880px);
+}
+.vt-cam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--dz, 468) * 1px));
+}
+.vt-ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--yaw, 0) * 1deg));
+}
+
+/* floor and ceiling rules, converging — they are what make it read as a space */
+/*
+ * Real horizontal planes through the ring's centre, not tilted strips — with the
+ * camera inside the ring these are what recede to a horizon, and the receding is
+ * the whole reason the alcoves read as walls of a room instead of floating cards.
+ * Sized off the radius so a wider ring gets a wider floor.
+ */
+.vt-floor,
+.vt-ceil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--ar, 274px) * 3);
+  height: calc(var(--ar, 274px) * 3);
+  margin: calc(var(--ar, 274px) * -1.5) 0 0 calc(var(--ar, 274px) * -1.5);
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.vt-floor {
+  transform: translateY(calc(var(--ah, 198px) * 0.82)) rotateX(90deg);
+}
+.vt-ceil {
+  transform: translateY(calc(var(--ah, 198px) * -0.82)) rotateX(-90deg);
+}
+
+/* ── the alcoves ── */
+.vt-alcove {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--aw, 292px);
+  height: var(--ah, 198px);
+  margin: calc(var(--ah, 198px) / -2) 0 0 calc(var(--aw, 292px) / -2);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 16px 18px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--bone) 7%, var(--panel)),
+    var(--panel) 62%
+  );
+  border: 1px solid color-mix(in srgb, var(--bone) 20%, transparent);
+  transform: rotateY(var(--rot)) translateZ(calc(var(--ar, 274px) * -1));
+  transition: border-color 0.3s ease, filter 0.3s ease, opacity 0.35s ease;
+}
+/* everything not square to you drops back to context */
+.vt-alcove:not([data-face]) {
+  filter: brightness(0.66) saturate(0.8);
+}
+.vt-alcove[data-far] {
+  opacity: 0;
+  pointer-events: none;
+}
+/* the walls beside you keep their number and their plate but lose their copy —
+   a half-cropped title at the edge of the frame reads as a bug, not as context */
+.vt-alcove:not([data-face]) .vt-t,
+.vt-alcove:not([data-face]) .vt-s,
+.vt-alcove:not([data-face]) .vt-y,
+.vt-alcove:not([data-face]) .vt-draft {
+  opacity: 0;
+}
+.vt-alcove[data-face] {
+  border-color: var(--accent);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--bone) 10%, var(--panel)),
+    var(--panel) 58%
+  );
+  box-shadow: 0 18px 44px -26px color-mix(in srgb, var(--accent) 58%, transparent);
+}
+/* a side wall is a target, not just scenery — say so on hover */
+.vt-alcove:not([data-face]):hover {
+  filter: brightness(0.86) saturate(0.9);
+}
+/* the copy rises as the wall comes square to you */
+.vt-alcove .vt-t,
+.vt-alcove .vt-s,
+.vt-alcove .vt-draft {
+  transform: translateY(5px);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.3s ease;
+}
+.vt-alcove[data-face] .vt-t,
+.vt-alcove[data-face] .vt-s,
+.vt-alcove[data-face] .vt-draft {
+  transform: none;
+}
+/* the room quietens while you have hold of it */
+.vt-pane[data-held] .vt-floor,
+.vt-pane[data-held] .vt-ceil {
+  opacity: 0.28;
+}
+.vt-pane[data-held] .vt-alcove {
+  transition: none;
+}
+
+/*
+ * The plate is the project's screen, dithered — a panel on the right of the card,
+ * not a wash underneath the type. It used to be full-bleed and the glyph rows ran
+ * straight through the title, which read as a rendering bug rather than texture.
+ * 24×24 cells, and the cell is 0.6 as wide as it is tall, hence /14.4.
+ */
+.vt-plate {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: 34%;
+  margin: 0;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--void) 82%, transparent);
+  font-family: var(--mono);
+  font-size: calc(var(--aw) * 0.34 / 14.4);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  color: var(--bone);
+  opacity: 0.34;
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, border-color 0.3s ease;
+}
+.vt-alcove[data-face] .vt-plate {
+  opacity: 0.78;
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+/* the copy column: a real card layout, so nothing has to be positioned by hand */
+.vt-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 60%;
+  height: 100%;
+}
+.vt-top {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vt-n {
+  font-family: var(--mono);
+  font-size: clamp(24px, calc(var(--ah) * 0.13), 46px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+.vt-t {
+  margin: 10px 0 0;
+  font-size: clamp(15px, calc(var(--ah) * 0.082), 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.vt-s {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: clamp(10px, calc(var(--ah) * 0.042), 15px);
+  color: color-mix(in srgb, var(--bone) 66%, transparent);
+}
+/* the one number the card is allowed to shout */
+.vt-metric {
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: clamp(10px, calc(var(--ah) * 0.042), 15px);
+  color: color-mix(in srgb, var(--bone) 68%, transparent);
+  transform: translateY(5px);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.3s ease;
+}
+.vt-metric b {
+  font-weight: 500;
+  color: var(--accent);
+}
+.vt-alcove[data-face] .vt-metric {
+  opacity: 1;
+  transform: none;
+}
+.vt-y {
+  font-family: var(--mono);
+  font-size: clamp(10px, calc(var(--ah) * 0.04), 14px);
+  color: color-mix(in srgb, var(--bone) 60%, transparent);
+}
+.vt-draft {
+  margin-top: 9px;
+  font-family: var(--mono);
+  font-size: clamp(9px, calc(var(--ah) * 0.036), 12px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--olive);
+  border: 1px solid color-mix(in srgb, var(--olive) 45%, transparent);
+  padding: 2px 6px;
+}
+
+/* the requested affordance: a real control, not a hint you have to guess */
+.vt-btn {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: clamp(10px, calc(var(--ah) * 0.04), 13px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--void) 70%, transparent);
+  border: 1px solid var(--accent);
+  padding: 5px 9px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease,
+    color 0.2s ease;
+}
+.vt-alcove[data-face] .vt-btn,
+.vt-btn:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+.vt-btn:hover,
+.vt-btn:focus-visible {
+  background: var(--accent);
+  color: var(--void);
+}
+.vt-btn i {
+  font-style: normal;
+}
+
+/* threshold brackets — the faced wall reads as a doorway, not a poster */
+.vt-th {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.vt-alcove[data-face] .vt-th {
+  opacity: 1;
+}
+.vt-th i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--accent);
+}
+.vt-th i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.vt-th i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+.vt-th i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+.vt-th i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* ── the bay: surfaces that only exist for the alcove you're walking into ── */
+.vt-bay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--brot, 0deg));
+}
+.vt-bay i {
+  position: absolute;
+  pointer-events: none;
+  opacity: calc(var(--t, 0) * 0.9);
+  border: 1px solid var(--line);
+  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.vt-bay .bl,
+.vt-bay .br {
+  width: calc(var(--ar, 274px) * 0.95);
+  height: calc(var(--ah, 198px) * 1.33);
+  margin: calc(var(--ah, 198px) * -0.665) 0 0 calc(var(--ar, 274px) * -0.475);
+  }
+.vt-bay .bl {
+  transform: translate3d(calc(var(--aw, 292px) / -2), 0, calc(var(--ar, 274px) * -0.52))
+    rotateY(90deg);
+}
+.vt-bay .br {
+  transform: translate3d(calc(var(--aw, 292px) / 2), 0, calc(var(--ar, 274px) * -0.52))
+    rotateY(-90deg);
+}
+.vt-bay .bf,
+.vt-bay .bc {
+  width: var(--aw, 292px);
+  height: calc(var(--ar, 274px) * 0.95);
+  margin: calc(var(--ar, 274px) * -0.475) 0 0 calc(var(--aw, 292px) / -2);
+}
+.vt-bay .bf {
+  transform: translate3d(0, calc(var(--ah, 198px) * 0.665), calc(var(--ar, 274px) * -0.52))
+    rotateX(90deg);
+}
+.vt-bay .bc {
+  transform: translate3d(0, calc(var(--ah, 198px) * -0.665), calc(var(--ar, 274px) * -0.52))
+    rotateX(-90deg);
+}
+
+/* ── the case: flat DOM, arrives at the end of the walk ── */
+.vt-case {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: auto;
+  padding: clamp(14px, 2.4vw, 26px);
+  /* the wall's own huge title sits directly behind the case's — 94% and 4px let it
+     ghost through, which read as a double exposure rather than as depth */
+  background: color-mix(in srgb, var(--void) 96.5%, transparent);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  /* one number, two jobs: the walk fades the case in over its last third */
+  opacity: clamp(0, calc((var(--t, 0) - 0.62) / 0.38), 1);
+}
+.vt-win[data-open] .vt-case {
+  pointer-events: auto;
+}
+.vt-inner {
+  max-width: 680px;
+  margin-inline: auto;
+  display: grid;
+  gap: 14px 32px;
+}
+.vt-col {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+@media (min-width: 1040px) {
+  /* the diff and the diagram move alongside the argument instead of under it,
+     which is the difference between reading a case and scrolling one */
+  .vt-inner {
+    max-width: 1080px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    /* two columns make the case short enough to centre in the pane. Only here:
+       centring a grid that overflows puts its top out of reach of the scroll. */
+    min-height: 100%;
+    align-content: center;
+  }
+  .vt-exits {
+    grid-column: 1 / -1;
+  }
+}
+.vt-stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.vt-case h2.big {
+  margin: 0;
+}
+.vt-warn {
+  color: var(--sig);
+}
+.vt-thesis {
+  margin: 0;
+  max-width: 60ch;
+  color: color-mix(in srgb, var(--bone) 90%, transparent);
+}
+/* the global .mono is bone 44% — right for chrome, too thin for the vault's labels */
+.vault .mono,
+.vt-hud .mono,
+.vt-index .mono {
+  color: color-mix(in srgb, var(--bone) 66%, transparent);
+}
+
+.vt-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+.vt-tile {
+  background: var(--void2);
+  padding: 10px 12px;
+}
+.vt-tile b {
+  display: block;
+  font-family: var(--mono);
+  font-size: clamp(15px, 1.7vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.vt-tile span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+}
+
+/* the argument, as a diff of the product rather than of the code */
+.vt-diff {
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.62;
+  overflow-x: auto;
+}
+.vt-diff div {
+  white-space: pre;
+  padding: 0 10px;
+}
+.vt-diff div[data-t='-'] {
+  background: color-mix(in srgb, var(--sig) 26%, transparent);
+  color: color-mix(in srgb, var(--bone) 74%, transparent);
+}
+.vt-diff div[data-t='+'] {
+  background: color-mix(in srgb, var(--olive) 15%, transparent);
+  color: color-mix(in srgb, var(--bone) 92%, transparent);
+}
+.vt-diff div[data-t='@'] {
+  background: var(--void2);
+  color: var(--accent);
+}
+
+.vt-path {
+  border: 1px solid var(--line);
+  background: var(--void2);
+  padding: 10px 12px;
+}
+.vt-path svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+  overflow: visible;
+}
+.vt-path rect {
+  fill: var(--void);
+  stroke: var(--line2, color-mix(in srgb, var(--bone) 26%, transparent));
+}
+.vt-path rect.on {
+  fill: color-mix(in srgb, var(--accent) 14%, var(--void));
+  stroke: var(--accent);
+}
+.vt-path line {
+  stroke: color-mix(in srgb, var(--bone) 26%, transparent);
+}
+.vt-path text {
+  font-family: var(--mono);
+  font-size: 9px;
+  fill: color-mix(in srgb, var(--bone) 84%, transparent);
+}
+
+.vt-exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.vt-btns {
+  display: flex;
+  gap: 6px;
+}
+
+/* ── hud under the stage: where you are, and that there is somewhere to go ── */
+.vt-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+.vt-hud b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.vt-detents {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: -6px 0;
+}
+/* the bar is the mark; the button around it is the hit target, because a control
+   two pixels tall is not one */
+.vt-detent {
+  appearance: none;
+  width: 20px;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.vt-detent::before {
+  content: '';
+  display: block;
+  height: 2px;
+  background: color-mix(in srgb, var(--bone) 36%, transparent);
+  transition: height 0.2s ease, background-color 0.2s ease;
+}
+.vt-detent[data-draft]::before {
+  background: color-mix(in srgb, var(--bone) 20%, transparent);
+}
+.vt-detent:hover::before,
+.vt-detent:focus-visible::before {
+  background: color-mix(in srgb, var(--accent) 65%, transparent);
+}
+.vt-detent[data-on]::before {
+  height: 4px;
+  background: var(--accent);
+}
+.vt-keys {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--bone) 58%, transparent);
+}
+
+@media (max-width: 620px) {
+  .vault {
+    height: 360px;
+  }
+  /* the card is too small here to carry a plate as well as the copy */
+  .vt-plate {
+    display: none;
+  }
+  .vt-alcove {
+    padding: 11px 13px;
+  }
+  .vt-t {
+    margin-top: 7px;
+  }
+  .vt-metric {
+    margin-top: 8px;
+  }
+  .vt-btn {
+    padding: 4px 8px;
+  }
+  .vt-copy {
+    width: 100%;
+  }
+  .vt-s {
+    display: none;
+  }
+  /* the bay's surfaces are decoration and they crowd a small viewport */
+  .vt-bay {
+    display: none;
+  }
+  .vt-alcove {
+    padding: 11px 12px;
+  }
+  .vt-btn {
+    left: 12px;
+    bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+  .vt-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vt-hud {
+    gap: 8px;
+  }
+  .vt-keys {
+    order: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-alcove,
+  .vt-btn,
+  .vt-th,
+  .vt-plate,
+  .vt-case {
+    transition: none;
+  }
+}
+/* ══ the window · one frame around the room, the listing and the prompt ══
+   The site's terminal chrome, reused deliberately: the console on / and the
+   stack tree on /experience are the same window, so /work reads as another
+   pane of the same machine rather than a separate toy. Values match
+   home.css's .term/.thead/.tline — kept here because /work does not pull
+   home.css into its bundle. */
+
+.vt-win {
+  border: 1px solid var(--line);
+  background: var(--void2);
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.5s ease, border-color 0.5s ease;
+}
+.vt-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.vt-head .dots {
+  display: flex;
+  gap: 5px;
+}
+.vt-head .dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bone) 18%, transparent);
+}
+.vt-head .dots i:first-child {
+  background: var(--sig);
+}
+.vt-head .dots i:nth-child(2) {
+  background: var(--accent);
+}
+.vt-head .dots i:last-child {
+  background: var(--olive);
+}
+.vt-head .tt {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--bone);
+}
+.vt-head .tt.dim {
+  color: color-mix(in srgb, var(--bone) 46%, transparent);
+}
+.vt-head .grow {
+  flex: 1;
+}
+
+/* ── the file pane: ls -la, and the mode column is the placeholder state ── */
+.vt-files {
+  border-top: 1px solid var(--line);
+  /* every directory visible at once — a scroll inside a page section is worse
+     than a taller pane, and nine rows is not a long list */
+  max-height: 500px;
+  padding-bottom: 12px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  transition: max-height 0.4s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.25s ease;
+}
+/* reading a case takes the whole window — the listing folds away */
+.vt-win[data-open] .vt-files {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vt-file {
+  display: grid;
+  /* four cells, not six: the metric and the year travel together on the right.
+     No row rules either — nine hairlines read as stripe noise, and the hover
+     and selected tints already separate the rows. */
+  grid-template-columns: 11ch 3ch minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: baseline;
+  width: 100%;
+  padding: 10px 16px;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: inherit;
+  font-family: var(--mono);
+  font-size: clamp(10.5px, 1.05vw, 12.5px);
+  line-height: 1.7;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+.vt-file:hover,
+.vt-file:focus-visible {
+  background: color-mix(in srgb, var(--bone) 5%, transparent);
+}
+.vt-file[data-on] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.f-mode {
+  color: color-mix(in srgb, var(--bone) 34%, transparent);
+  white-space: nowrap;
+}
+.vt-file[data-on] .f-mode {
+  color: color-mix(in srgb, var(--bone) 52%, transparent);
+}
+.f-n {
+  color: var(--accent);
+}
+.f-name {
+  color: var(--bone);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the human title as a shell comment — legible, and native to the medium */
+.f-name em {
+  margin-left: 12px;
+  font-style: normal;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--bone) 46%, transparent);
+}
+.f-meta {
+  color: color-mix(in srgb, var(--bone) 58%, transparent);
+  white-space: nowrap;
+  text-align: right;
+}
+.f-meta b {
+  font-weight: 500;
+  color: var(--accent);
+}
+.f-meta em {
+  display: inline-block;
+  min-width: 5ch;
+  margin-left: 16px;
+  font-style: normal;
+  color: color-mix(in srgb, var(--bone) 40%, transparent);
+}
+
+/* the line ls prints before the listing, and it does the mode column's explaining */
+.vt-total {
+  margin: 0;
+  padding: 11px 16px 5px;
+  font-family: var(--mono);
+  font-size: clamp(10px, 1vw, 11.5px);
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--bone) 40%, transparent);
+}
+.vt-total b {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+}
+
+/* the same overlay scrollbar as the console and the page — thin, accent, no track */
+.vt-files,
+.vt-case {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+
+.vt-out:not(:empty) {
+  padding: 10px 16px 0;
+}
+.vt-out[data-err] {
+  color: color-mix(in srgb, var(--accent) 80%, var(--bone));
+}
+.vt-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 16px 16px 17px;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  font-family: var(--mono);
+  font-size: clamp(10.5px, 1.05vw, 12.5px);
+}
+.vt-line .ps {
+  white-space: nowrap;
+  color: var(--bone);
+}
+.vt-line .ps .dim {
+  color: color-mix(in srgb, var(--bone) 42%, transparent);
+}
+.vt-line input {
+  flex: 1;
+  min-width: 40px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: inherit;
+  caret-color: var(--accent);
+}
+.vt-line input::placeholder {
+  color: color-mix(in srgb, var(--bone) 30%, transparent);
+}
+
+@media (max-width: 860px) {
+  /* two lines per row here, so nine of them exceed any sane cap — let the page
+     scroll rather than nesting a scroll region inside it */
+  .vt-files {
+    max-height: none;
+  }
+  /* the mode column is the first to go */
+  .vt-file {
+    grid-template-columns: 3ch minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .f-mode {
+    display: none;
+  }
+  .f-name em {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .f-meta {
+    grid-column: 2;
+    text-align: left;
+  }
+  .f-meta em {
+    margin-left: 12px;
+  }
+}
+
+/* ══ /work page furniture ════════════════════════════════════════════
+   Between the room and the global footer. Without it the contact pit sat
+   directly under the vault, so opening a case put a form in the corner of
+   your eye. Everything here is counted from lib/work.ts in the page. */
+
+.wk-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 44px);
+  align-items: start;
+  margin-top: 46px;
+}
+.wk-note .lede {
+  margin: 0;
+  color: color-mix(in srgb, var(--bone) 78%, transparent);
+}
+.wk-note .tiny {
+  margin: 0;
+  border-left: 2px solid color-mix(in srgb, var(--olive) 55%, transparent);
+  padding-left: 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+}
+
+.wk-close {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 52px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.wk-close-t {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(17px, 2vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.wk-close-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wk-close-links a {
+  text-decoration: none;
+}
+
+@media (max-width: 860px) {
+  .wk-note {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

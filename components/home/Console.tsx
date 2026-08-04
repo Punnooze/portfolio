@@ -2,12 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@/components/chrome/RouteWipe'
-import { HOST, INSPECT_MODES, ME, ROUTES, STOPS, USER, type InspectMode } from '@/lib/site.config'
+import {
+  HOST,
+  INSPECT_MODES,
+  ME,
+  PROMPT,
+  ROUTES,
+  STOPS,
+  USER,
+  type InspectMode,
+} from '@/lib/site.config'
 import { useSite, useReducedMotion } from '@/lib/SiteState'
 import './home.css'
 import { Decode } from '@/components/common/Decode'
+import { BOOT_ART, cachedBootLines, collectBootLines } from '@/components/sequence/metrics'
 
-type Line = { cls: 'echo' | 'out' | 'err' | 'dim'; html: string }
+type Line = { cls: 'echo' | 'out' | 'err' | 'dim' | 'art'; html: string }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -26,20 +36,70 @@ const FILESYS: Record<string, string> = {
 /** Portrait resolution is owned by /about; the console asks for a change by event. */
 export const ASCII_EVENT = 'pp:ascii-cols'
 
+/*
+ * What a shell prints before it hands you the prompt: the wordmark in block
+ * letters with a neofetch-style block beside it. Assembled from a per-letter map
+ * rather than typed out as six long strings, because hand-aligning 70 columns of
+ * box-drawing characters is a bug waiting to happen. Static text, so the server
+ * renders it and the first frame already has the art.
+ */
+async function bootTranscript(stopKey: string): Promise<Line[]> {
+  const boot = cachedBootLines() ?? (await collectBootLines(stopKey))
+  return [
+    ...boot.map(
+      (b): Line => ({
+        cls: 'out',
+        html: `${b.level === 'warn' ? '<span class="err">warn</span>' : '<u>ok</u>'} ${b.html}`,
+      }),
+    ),
+    { cls: 'out', html: `<u>ok</u> <b>build ready</b>` },
+    { cls: 'dim', html: ' ' },
+    { cls: 'art', html: BOOT_ART },
+    { cls: 'dim', html: ' ' },
+    { cls: 'echo', html: `${PROMPT} whoami` },
+    {
+      cls: 'out',
+      html: `${ME.name.toLowerCase()} · ${ME.level.toLowerCase()} · frontend engineer · ${ME.city.toLowerCase()}`,
+    },
+    { cls: 'echo', html: `${PROMPT} cat manifest.txt` },
+    { cls: 'out', html: 'I build interfaces that hold their shape.' },
+    { cls: 'echo', html: `${PROMPT} ls routes` },
+    { cls: 'out', html: ROUTES.map((r) => `<i>${r.path}</i>`).join('   ') },
+  ]
+}
+
+
 export function Console() {
   const navigate = useNavigate()
   const { setStop, setInspect, stopKey, inspect } = useSite()
   const reduced = useReducedMotion()
-  const [lines, setLines] = useState<Line[]>([
-    { cls: 'out', html: 'shell still attached from boot. <i>help</i> for commands.' },
-  ])
+  const [lines, setLines] = useState<Line[]>([{ cls: 'echo', html: `${PROMPT} npm run dev` }])
   const [value, setValue] = useState('')
   const [status, setStatus] = useState('ready')
   const hist = useRef<string[]>([])
   const hIdx = useRef(0)
   const body = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const shell = useRef<HTMLElement>(null)
 
+  useEffect(() => {
+    let alive = true
+    bootTranscript(stopKey).then((boot) => {
+      /*
+       * The length guard is what makes the dependency safe: turning the dial
+       * re-runs this, and a transcript is a record of one boot, not a thing that
+       * reprints itself every time the palette changes.
+       */
+      if (alive) setLines((prev) => (prev.length > 1 ? prev : [...prev, ...boot]))
+    })
+    return () => {
+      alive = false
+    }
+  }, [stopKey])
+
+  /* pinned to the bottom, always — including the first paint. Attaching to a shell
+     that already has scrollback puts you at the prompt with the history above it,
+     mid-line at the top edge if that is where the cut falls */
   useEffect(() => {
     if (body.current) body.current.scrollTop = body.current.scrollHeight
   }, [lines])
@@ -60,7 +120,7 @@ export function Console() {
       run: () =>
         print(
           'out',
-          `${ME.name.toLowerCase()} · ${ME.level.toLowerCase()} · frontend · ${ME.city.toLowerCase()}\n<span class="dim">open to roles as of ${new Date().toLocaleDateString()}</span>`,
+          `${ME.name.toLowerCase()} · ${ME.level.toLowerCase()} · frontend · ${ME.city.toLowerCase()}\n<span class="dim">web on Next.js, mobile on Flutter</span>`,
         ),
     },
     ls: {
@@ -103,7 +163,11 @@ export function Console() {
       help: 'turn the exposure dial',
       run: (a) => {
         const i = STOPS.findIndex((s) => s.key === a)
-        if (i < 0) return print('err', `theme: ember, clay, vellum or newsprint — currently <i>${stopKey}</i>`)
+        if (i < 0)
+          return print(
+            'err',
+            `theme: ember, clay, vellum or newsprint — currently <i>${stopKey}</i>`,
+          )
         setStop(i)
         print('out', `<u>ok</u> exposure → <i>${a}</i>`)
       },
@@ -127,7 +191,10 @@ export function Console() {
         if (!n) return print('err', 'ascii: try `ascii --cols 60` (16–90)')
         const cols = clamp(n, 16, 90)
         dispatchEvent(new CustomEvent(ASCII_EVENT, { detail: cols }))
-        print('out', `<u>ok</u> portrait → <b>${cols}</b> cols <span class="dim">(on /about)</span>`)
+        print(
+          'out',
+          `<u>ok</u> portrait → <b>${cols}</b> cols <span class="dim">(on /about)</span>`,
+        )
       },
     },
     stats: {
@@ -168,7 +235,10 @@ export function Console() {
         // the footer is layout-level, so the form exists on every route
         const el = document.getElementById('contact-name')
         if (!el) return print('err', 'contact: the form is not mounted')
-        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+        el.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'center',
+        })
         print('out', '<u>ok</u> the form is at the bottom of the page — start typing')
         setTimeout(() => el.focus({ preventScroll: true }), reduced ? 0 : 620)
       },
@@ -199,19 +269,25 @@ export function Console() {
   }
 
   return (
-    <section className="blk rail" id="console" data-x="section.console">
+    <section className="blk rail" id="console" data-x="section.console" ref={shell}>
       <span className="mono">/index · console</span>
       <Decode className="big">The shell that booted this is still running.</Decode>
       <p className="lede">
-        Same prompt as the landing, except now it takes your input and the commands drive the real site.
-        Change the palette, switch routes, re-dither the portrait. Type <code className="font-mono text-accent">help</code>.
-        Arrow keys walk history, tab completes.
+        Same prompt as the landing, except now it takes your input and the commands drive the real
+        site. Change the palette, switch routes, re-dither the portrait. Type{' '}
+        <code className="font-mono text-accent">help</code>. Arrow keys walk history, tab completes.
       </p>
 
       <div className="term">
         <div className="thead">
-          <span className="dots"><i /><i /><i /></span>
-          <span className="tt">{USER}@{HOST} — zsh</span>
+          <span className="dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="tt">
+            {USER}@{HOST} — zsh
+          </span>
           <span className="grow" />
           <span className="mono">{status}</span>
         </div>
@@ -220,50 +296,65 @@ export function Console() {
           {lines.map((l, i) => (
             <div key={i} className={l.cls} dangerouslySetInnerHTML={{ __html: l.html }} />
           ))}
-        </div>
 
-        <div className="tline">
-          <span className="ps">{USER}@<b>{HOST}</b>:~$</span>
-          <input
-            ref={input}
-            value={value}
-            aria-label="Console input"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="help"
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                exec(value)
-                setValue('')
-                return
-              }
-              if (e.key === 'ArrowUp') {
-                e.preventDefault()
-                if (hIdx.current > 0) setValue(hist.current[--hIdx.current] ?? '')
-                return
-              }
-              if (e.key === 'ArrowDown') {
-                e.preventDefault()
-                hIdx.current = Math.min(hist.current.length, hIdx.current + 1)
-                setValue(hist.current[hIdx.current] ?? '')
-                return
-              }
-              if (e.key === 'Tab') {
-                e.preventDefault()
-                const part = value.trim()
-                if (!part || part.includes(' ')) return
-                const hit = Object.keys(CMDS).filter((k) => k.startsWith(part))
-                if (hit.length === 1) setValue(hit[0] + ' ')
-                else if (hit.length > 1) print('dim', hit.join('  '))
-              }
-            }}
-          />
+          {/* the prompt is the last line of the scrollback, not a bar bolted to the
+              bottom of the box — pressing return pushes it down a line, the way a
+              terminal does, and the empty room is below it rather than above */}
+          <div className="tline">
+            <span className="ps">
+              {USER}@<b>{HOST}</b>:~$
+            </span>
+            <input
+              ref={input}
+              value={value}
+              aria-label="Console input"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="help"
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  exec(value)
+                  setValue('')
+                  return
+                }
+                if (e.key === 'ArrowUp') {
+                  e.preventDefault()
+                  if (hIdx.current > 0) setValue(hist.current[--hIdx.current] ?? '')
+                  return
+                }
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault()
+                  hIdx.current = Math.min(hist.current.length, hIdx.current + 1)
+                  setValue(hist.current[hIdx.current] ?? '')
+                  return
+                }
+                if (e.key === 'Tab') {
+                  e.preventDefault()
+                  const part = value.trim()
+                  if (!part || part.includes(' ')) return
+                  const hit = Object.keys(CMDS).filter((k) => k.startsWith(part))
+                  if (hit.length === 1) setValue(hit[0] + ' ')
+                  else if (hit.length > 1) print('dim', hit.join('  '))
+                }
+              }}
+            />
+          </div>
         </div>
       </div>
 
       <div className="tfoot">
-        {['help', 'whoami', 'contact', 'theme vellum', 'open /about', 'ascii --cols 70', 'stats'].map((c) => (
+        <span className="tfoot-label">try</span>
+        {[
+          'help',
+          'whoami',
+          'ls',
+          'stats',
+          'theme clay',
+          'inspect full',
+          'open /work',
+          'contact',
+        ].map((c) => (
           <button
             key={c}
             onClick={() => {

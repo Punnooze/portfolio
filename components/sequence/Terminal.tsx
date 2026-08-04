@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { HOST, ME, USER } from '@/lib/site.config'
 import { useSite, useReducedMotion } from '@/lib/SiteState'
-import { collectBootLines, type BootLine } from './metrics'
+import { BOOT_ART, collectBootLines, type BootLine } from './metrics'
 import './sequence.css'
 
 type Row =
   | { kind: 'cmd'; text: string; typing: boolean }
+  | { kind: 'art'; html: string }
   | { kind: 'out'; html: string }
   | { kind: 'log'; ts: number; level: 'ok' | 'warn'; html: string }
 
@@ -86,7 +87,7 @@ export function Terminal() {
       })
       await wait(260)
 
-      await typeCmd('./portfolio --boot')
+      await typeCmd('npm run dev')
       for (let i = 0; i < lines.length; i++) {
         await wait(170)
         if (!alive) return
@@ -101,7 +102,11 @@ export function Terminal() {
         html: `<b>build ready</b> — ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} your time`,
       })
       setPct(1)
-      await wait(320)
+      await wait(260)
+
+      // the same banner the console prints, from the same module
+      push({ kind: 'art', html: BOOT_ART })
+      await wait(340)
 
       await typeCmd('whoami')
       push({
@@ -176,6 +181,8 @@ export function Terminal() {
               {r.text}
               {r.typing && <span className="cr" />}
             </div>
+          ) : r.kind === 'art' ? (
+            <div className="art" key={i} dangerouslySetInnerHTML={{ __html: r.html }} />
           ) : r.kind === 'out' ? (
             <div className="res" key={i} dangerouslySetInnerHTML={{ __html: r.html }} />
           ) : (

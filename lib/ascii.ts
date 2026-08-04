@@ -135,6 +135,91 @@ export function imageToGlyphs(
   return { text, rows }
 }
 
+/**
+ * Procedural plate for a vault alcove on /work — a suggestion of the screen,
+ * not the screen. Same canvas → luminance → glyph route as everything else, so
+ * when a real screenshot exists it draws to this canvas and the rest is unchanged.
+ * TODO(content): one image per project, then this becomes the fallback.
+ */
+export function workPlate(kind: string, cols = 24, rows = 24): string {
+  const c = document.createElement('canvas')
+  c.width = cols
+  c.height = rows
+  const x = c.getContext('2d')!
+  x.fillStyle = '#000'
+  x.fillRect(0, 0, cols, rows)
+  x.fillStyle = '#fff'
+
+  // everything below is a fraction of the box, so any cols×rows composes the same
+  const px = cols * 0.09
+  const bar = Math.max(1, Math.round(rows * 0.055))
+  if (kind === 'form') {
+    for (let i = 0; i < 6; i++) {
+      x.globalAlpha = 0.26 + i * 0.13
+      x.fillRect(px, rows * (0.1 + i * 0.135), (cols - px * 2) * (0.94 - i * 0.09), bar)
+    }
+    x.globalAlpha = 1
+    x.fillRect(px, rows * 0.9, (cols - px * 2) * 0.44, bar)
+  } else if (kind === 'cards') {
+    x.globalAlpha = 0.85
+    x.fillRect(px, rows * 0.08, cols - px * 2, rows * 0.24)
+    x.globalAlpha = 0.4
+    for (let r = 0; r < 4; r++)
+      for (let col = 0; col < 2; col++)
+        x.fillRect(
+          px + col * (cols - px * 2) * 0.55,
+          rows * (0.42 + r * 0.14),
+          (cols - px * 2) * 0.44,
+          rows * 0.08,
+        )
+  } else if (kind === 'graph') {
+    const pts: [number, number][] = [
+      [0.2, 0.14],
+      [0.72, 0.3],
+      [0.24, 0.52],
+      [0.68, 0.72],
+      [0.36, 0.9],
+    ]
+    x.globalAlpha = 0.5
+    x.strokeStyle = '#fff'
+    x.lineWidth = Math.max(1, cols * 0.03)
+    x.beginPath()
+    x.moveTo(pts[0][0] * cols, pts[0][1] * rows)
+    pts.forEach((pt) => x.lineTo(pt[0] * cols, pt[1] * rows))
+    x.stroke()
+    pts.forEach(([nx, ny], i) => {
+      x.globalAlpha = i === 2 ? 1 : 0.75
+      const r = Math.max(1, Math.round(cols * 0.06))
+      x.fillRect(nx * cols - r, ny * rows - r, r * 2, r * 2)
+    })
+  } else if (kind === 'chart') {
+    const n = 7
+    for (let i = 0; i < n; i++) {
+      const h = rows * (0.18 + (Math.sin(i * 1.15) * 0.5 + 0.5) * 0.62)
+      x.globalAlpha = 0.45 + (i % 3) * 0.18
+      x.fillRect(px + i * ((cols - px * 2) / n), rows * 0.92 - h, (cols - px * 2) / n - 1, h)
+    }
+    x.globalAlpha = 0.8
+    x.fillRect(px, rows * 0.92, cols - px * 2, Math.max(1, rows * 0.02))
+  } else {
+    x.globalAlpha = 0.95
+    x.fillRect(px, rows * 0.09, (cols - px * 2) * 0.42, bar)
+    x.globalAlpha = 0.5
+    for (let i = 1; i < 7; i++)
+      x.fillRect(px, rows * (0.09 + i * 0.125), (cols - px * 2) * (0.88 - i * 0.1), bar)
+  }
+  x.globalAlpha = 1
+
+  // vignette, so the ramp uses its whole range instead of two tones
+  const g = x.createRadialGradient(cols * 0.5, rows * 0.45, 1, cols * 0.5, rows * 0.5, cols * 0.9)
+  g.addColorStop(0, 'rgba(0,0,0,0)')
+  g.addColorStop(1, 'rgba(0,0,0,0.6)')
+  x.fillStyle = g
+  x.fillRect(0, 0, cols, rows)
+
+  return toGlyphs(x.getImageData(0, 0, cols, rows), { gamma: 0.75 })
+}
+
 /** tiny route thumbnails for the menu peek */
 export function routeThumb(kind: string, cols = 34, rows = 15): string {
   const c = document.createElement('canvas')

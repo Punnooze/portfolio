@@ -24,6 +24,8 @@
      resolves the whole thing to 0 */
   --pillw: 840px;
   --pilldrop: 9px;
+  /* the chrome layer's width, shared by the panel and the progress hairline */
+  --chromew: calc(100% - (100% - var(--pillw)) * var(--pill));
   transform: translateY(calc(var(--pilldrop) * var(--pill)));
   /* smooths the per-frame scroll updates into one continuous move */
   transition: --pill 0.42s cubic-bezier(0.22, 1, 0.36, 1);
@@ -36,7 +38,7 @@
   top: 0;
   bottom: 0;
   left: 50%;
-  width: calc(100% - (100% - var(--pillw)) * var(--pill));
+  width: var(--chromew);
   transform: translateX(-50%);
   /* opaque enough that nothing passing under it competes with the wordmark —
      tried a frosted-glass version (low tint, blur 32, specular streak) and it
@@ -60,7 +62,6 @@
 }
 .brand { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; }
 .brand b { color: var(--bone); font-weight: 600; }
-.brand i { color: var(--accent); font-style: normal; }
 .wordmark {
   appearance: none; background: none; border: 0; padding: 0; margin: 0;
   font: inherit; color: inherit; text-decoration: none; cursor: pointer;
@@ -68,80 +69,70 @@
 }
 .wordmark:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .wordmark:hover b { color: var(--accent); }
+/* on the index there is no crumb segment to be accent, so the wordmark is it */
+.wordmark[aria-current] b { color: var(--accent); }
 .barspace { flex: 1; }
 
-/* ══ breadcrumb · hover the route and the rest of the tree unfurls ══ */
+/* ══ breadcrumb · every route, one fixed order ═════════════════════════
+   Same grammar as the full-screen menu, so the two never disagree about what a
+   colour means: accent says where you are, hover brightens and nudges. */
 .crumb {
   display: inline-flex;
   align-items: baseline;
-  gap: 0;
   min-width: 0;
-  /* the text is 11px of mono — far too thin a band to keep a pointer inside.
-     Padding cancelled by the same negative margin: bigger target, same layout. */
-  padding: 14px 12px 14px 0;
+  padding: 14px 0;
   margin: -14px 0;
 }
-.crumbnow {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  cursor: default;
-  color: var(--soft);
-  transition: color 0.2s;
-}
-.crumb:hover .crumbnow,
-.crumb:focus-within .crumbnow { color: var(--accent); }
-.crumbnow .caret {
-  font-style: normal;
-  font-size: 9px;
-  transition: transform 0.3s cubic-bezier(0.16, 0.9, 0.2, 1);
-}
-.crumb:hover .crumbnow .caret,
-.crumb:focus-within .crumbnow .caret { transform: rotate(-180deg); }
-
-.crumbalt {
-  display: inline-flex;
-  align-items: baseline;
-  overflow: hidden;
-  max-width: 0;
-  /* max-width carries the reveal so the bar's layout never jumps on hover */
-  transition: max-width 0.45s cubic-bezier(0.16, 0.9, 0.2, 1);
-}
-/* 300px clears the widest set — /work unfurls index · experience · about at
-   237px, and 34ch used to cut the last two characters off it */
-.crumb:hover .crumbalt,
-.crumb:focus-within .crumbalt { max-width: 300px; }
-
-.crumbalt button {
+.crumbseg {
   appearance: none;
   background: none;
   border: 0;
   cursor: pointer;
   white-space: nowrap;
-  /* each route is its own click target — give it height, not just a text run */
+  /* each route is its own click target — height, not just a text run */
   padding: 8px 4px 8px 10px;
   margin-block: -8px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--bone) 40%, transparent);
-  opacity: 0;
-  transform: translateX(-8px);
-  transition: opacity 0.3s, transform 0.35s cubic-bezier(0.16, 0.9, 0.2, 1), color 0.2s;
+  color: color-mix(in srgb, var(--bone) 42%, transparent);
+  transition: color 0.2s, transform 0.3s cubic-bezier(0.16, 0.9, 0.2, 1);
 }
-.crumbalt button::before {
+.crumbseg::before {
   content: '/';
   color: color-mix(in srgb, var(--bone) 22%, transparent);
   margin-right: 6px;
+  transition: color 0.2s;
 }
-.crumb:hover .crumbalt button,
-.crumb:focus-within .crumbalt button { opacity: 1; transform: none; }
-.crumbalt button:hover { color: var(--accent); }
-.crumbalt button:hover::before { color: var(--accent); }
+.crumbseg:first-child {
+  padding-left: 8px;
+}
+/* brighter and it moves, exactly like a menu item — never accent on hover,
+   because accent is what tells you which route you are on */
+.crumbseg:hover,
+.crumbseg:focus-visible {
+  color: var(--bone);
+  transform: translateX(3px);
+}
+.crumbseg:hover::before,
+.crumbseg:focus-visible::before {
+  color: color-mix(in srgb, var(--bone) 55%, transparent);
+}
+.crumbseg[aria-current] {
+  color: var(--accent);
+  cursor: default;
+  transform: none;
+}
+.crumbseg[aria-current]::before {
+  color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
 
 @media (max-width: 760px) {
-  /* no hover to unfurl with, and no room for it either */
-  .crumb { display: none; }
+  /* the full path does not fit a phone bar; the ⌘K menu carries it there, so
+     only the route you are on stays */
+  .crumbseg:not([aria-current]) { display: none; }
+  .crumbseg[aria-current] { padding-left: 0; }
+  .crumbseg[aria-current]::before { display: none; }
 }
 
 .burger { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; }
@@ -199,7 +190,7 @@
   z-index: 0;
   display: grid;
   align-content: center;
-  padding-inline: clamp(16px, 4vw, 44px);
+  padding-inline: var(--gutter);
   pointer-events: none;
   transition: transform 0.5s cubic-bezier(0.16, 0.9, 0.2, 1);
 }
@@ -304,7 +295,7 @@
 }
 @media (max-width: 620px) {
   .bar .rail { gap: 8px; }
-  #crumb, .brand i { display: none; }
+  .crumb { display: none; }
   .inspect-mode { display: none; }
   .dial svg { width: 26px; height: 26px; }
   .dial .dlab { display: none; }

@@ -4,11 +4,16 @@ import { useEffect } from 'react'
 import { useSite } from '@/lib/SiteState'
 
 /**
- * Inspect ships ON, as ambient design. The label doubles as the state readout;
- * the mode word is hidden on phones where the bar has no room for it.
+ * Inspect ships ON, as ambient design — and that is now the only way it ships:
+ * this component is the labelling engine with no UI. The bar button is gone
+ * because the layer is not a feature to toggle, it's the look.
+ *
+ * ponytail: the mode machinery (three modes, cycleInspect, the `inspect`
+ * console command, the persisted pref) is all still wired — only the button was
+ * dropped. Bring it back by restoring the JSX at the bottom of this file.
  */
 export function InspectToggle() {
-  const { inspect, cycleInspect } = useSite()
+  const { inspect } = useSite()
 
   /* measure every marked region and hang a label on it */
   useEffect(() => {
@@ -49,10 +54,12 @@ export function InspectToggle() {
     }
   }, [inspect])
 
+  return null
+  /* the old bar button, kept for the day it comes back:
   return (
     <button className="ghost" aria-pressed={inspect !== 'off'} onClick={cycleInspect}>
       inspect
       {inspect !== 'off' && <span className="inspect-mode"> · {inspect}</span>}
     </button>
-  )
+  ) */
 }

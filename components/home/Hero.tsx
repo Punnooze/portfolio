@@ -13,9 +13,26 @@ const SLICES = LINES.map((line, i) => {
   const start = LINES.slice(0, i).reduce((n, l) => n + l.length, 0)
   return [start, start + line.length] as const
 })
+/*
+ * The name's resting weight and how much the pointer can add. WGHT_REST is
+ * duplicated in home.css as `.heroName { font-weight }` and the two must stay equal:
+ * the letters used to rest at the CSS 800 and drop to the script's 340 on the first
+ * pointermove, so the hero loaded bold and corrected itself the moment you moved.
+ */
+const WGHT_REST = 340
+const WGHT_RANGE = 380
+
 const GLYPHS = '01·:-=+*#%@/\\|_ '
 const SCRAMBLE = '▓▒░#@%&*+=-'
-const ROLES = ['react', 'next.js', 'typescript']
+/* the rotation alternates web → mobile → web → mobile, so the stack reads as two
+   platforms rather than a list of libraries. Lengths are kept within a few
+   characters of each other: a longer clause would rewrap and jog the block. */
+const ROLES: readonly [string, string][] = [
+  ['Next.js', 'for websites that load before you blink'],
+  ['Flutter', 'for apps that feel native on both stores'],
+  ['TypeScript', 'for front-ends that survive a redesign'],
+  ['Dart', 'for apps that stay smooth on cheap phones'],
+]
 
 /** LOCKED: ascii bed, scramble-in, per-letter weight tracking the pointer. */
 export function Hero() {
@@ -123,35 +140,89 @@ export function Hero() {
      * unaffected by the transforms already applied.
      */
     const lines = () => Array.from(el.querySelectorAll<HTMLElement>('.ln'))
+
+    /*
+     * Geometry is cached, and it has to be: this used to read every letter's
+     * getBoundingClientRect() and write its style in the same loop, so each
+     * pointermove forced a synchronous layout per letter — fifteen of them, on
+     * every event a high-poll mouse fires. Transforms don't move layout boxes, so
+     * a letter's centre relative to the block never changes until a resize; only
+     * the block's own position does, and that is one read per frame.
+     */
     let base: number[][] = []
+    let mid: { x: number; y: number }[][] = []
     const measure = () => {
-      base = lines().map((l) => Array.from(l.children).map((c) => (c as HTMLElement).offsetWidth))
+      const host = el.getBoundingClientRect()
+      base = []
+      mid = []
+      lines().forEach((l) => {
+        const w: number[] = []
+        const m: { x: number; y: number }[] = []
+        Array.from(l.children).forEach((node) => {
+          const c = node as HTMLElement
+          const r = c.getBoundingClientRect()
+          w.push(c.offsetWidth)
+          m.push({ x: r.left + r.width / 2 - host.left, y: r.top + r.height / 2 - host.top })
+        })
+        base.push(w)
+        mid.push(m)
+      })
     }
     measure()
     addEventListener('resize', measure)
     document.fonts?.ready.then(measure).catch(() => {})
 
     const MAX = 0.34
-    const onMove = (e: PointerEvent) => {
+    /* parked off-screen, or the first paint would treat the top-left corner as the
+       pointer and bold the first letter before anyone has moved anything */
+    let px = -9999
+    let py = -9999
+    let queued = false
+
+    const paint = () => {
+      queued = false
+      // one read for the whole frame, then nothing but writes
+      const host = el.getBoundingClientRect()
       lines().forEach((line, li) => {
         const kids = Array.from(line.children) as HTMLElement[]
         const widths = base[li] ?? []
+        const mids = mid[li] ?? []
         let shift = 0
         kids.forEach((c, i) => {
-          const r = c.getBoundingClientRect()
-          const w = widths[i] || r.width
-          const d = Math.hypot(
-            e.clientX - (r.left + r.width / 2),
-            e.clientY - (r.top + r.height / 2),
-          )
-          const k = Math.max(0, 1 - d / 220)
+          const m = mids[i]
+          const w = widths[i] || 0
+          const k = m
+            ? Math.max(0, 1 - Math.hypot(px - (host.left + m.x), py - (host.top + m.y)) / 220)
+            : 0
           const scale = 1 + k * k * MAX
-          c.style.fontWeight = String(Math.round(340 + 380 * k * k))
+          /*
+           * Weight is quantised. A variable font re-shapes the line every time this
+           * changes, which is the one genuinely expensive write in here — stepping
+           * it means most frames don't touch it at all, and at this size the steps
+           * are invisible next to the transform that moves with them.
+           */
+          const wght = WGHT_REST + Math.round((WGHT_RANGE * k * k) / 24) * 24
+          if (c.dataset.w !== String(wght)) {
+            c.style.fontWeight = String(wght)
+            c.dataset.w = String(wght)
+          }
           c.style.transform = `translate(${shift.toFixed(2)}px, ${(-k * 3).toFixed(2)}px) scaleX(${scale.toFixed(3)})`
           shift += w * (scale - 1)
         })
       })
     }
+
+    const onMove = (e: PointerEvent) => {
+      px = e.clientX
+      py = e.clientY
+      if (queued) return
+      queued = true
+      requestAnimationFrame(paint)
+    }
+
+    // the resting frame, painted once: without it the letters keep whatever weight
+    // the stylesheet gave them until the pointer first moves
+    paint()
 
     addEventListener('pointermove', onMove, { passive: true })
     return () => {
@@ -165,6 +236,8 @@ export function Hero() {
     const el = nameRef.current
     if (!el || !touch || reduce) return
     let wv = 0
+    // widths cached once: reading offsetWidth mid-write forced a layout per letter
+    const widthOf = new Map<HTMLElement, number>()
     const t = setInterval(() => {
       const spans = Array.from(el.querySelectorAll<HTMLSpanElement>('.ln > span'))
       wv = (wv + 0.055) % 1.7
@@ -176,9 +249,14 @@ export function Hero() {
           const k = Math.max(0, 1 - Math.abs(n / spans.length - (wv - 0.35)) * 4.5)
           n += 1
           const scale = 1 + k * k * 0.34
-          c.style.fontWeight = String(Math.round(340 + 380 * k * k))
+          const wght = WGHT_REST + Math.round((WGHT_RANGE * k * k) / 24) * 24
+          if (c.dataset.w !== String(wght)) {
+            c.style.fontWeight = String(wght)
+            c.dataset.w = String(wght)
+          }
           c.style.transform = `translate(${shift.toFixed(2)}px, ${(-k * 2).toFixed(2)}px) scaleX(${scale.toFixed(3)})`
-          shift += c.offsetWidth * (scale - 1)
+          if (!widthOf.has(c)) widthOf.set(c, c.offsetWidth)
+          shift += (widthOf.get(c) ?? 0) * (scale - 1)
         })
       })
     }, 66)
@@ -208,8 +286,8 @@ export function Hero() {
       setTimeout(() => {
         setRole((r) => (r + 1) % ROLES.length)
         setSwapping(false)
-      }, 150)
-    }, 2400)
+      }, 280)
+    }, 3400)
     return () => clearInterval(t)
   }, [reduce])
 
@@ -231,16 +309,12 @@ export function Hero() {
           ))}
         </h1>
         <p className="manifesto">
-          I build interfaces that hold their shape — <b className={swapping ? 'swap' : ''}>{ROLES[role]}</b> on
-          the web, Flutter on mobile.
+          I build interfaces that hold their shape —{' '}
+          <span className={`rot${swapping ? ' swap' : ''}`}>
+            <b>{ROLES[role][0]}</b> {ROLES[role][1]}
+          </span>
+          .
         </p>
-        <div className="herofoot">
-          <span className="mono live">● open to roles</span>
-          <span className="mono sep">/</span>
-          <span className="mono">2 years shipping product</span>
-          <span className="mono sep">/</span>
-          <span className="mono">scroll for the numbers ↓</span>
-        </div>
       </div>
     </div>
   )

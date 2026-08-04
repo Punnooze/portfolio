@@ -1,43 +1,58 @@
 import type { Metadata } from 'next'
 import { ME } from '@/lib/site.config'
+import { WORK } from '@/lib/work'
 import { Decode } from '@/components/common/Decode'
+import { Vault } from '@/components/work/Vault'
 
 export const metadata: Metadata = { title: `Work — ${ME.name}` }
 
+/* counted from lib/work.ts, so it cannot go stale */
+const REAL = WORK.filter((p) => !p.draft).length
+
 /**
- * Deliberately empty. The /work treatment is the one open design decision —
- * route and metadata exist so nav, prefetch and the console's `open /work`
- * all work today, and only this file changes when we pick it.
+ * Stays a server component — the vault is the only interactive part. Its alcoves
+ * are rendered here on the server with their titles, stacks and ids, so a crawler
+ * already reads the work and there is no second plain-text copy of it to keep in
+ * sync; without JS the same markup flattens into a list (see `NOJS` in Vault).
  */
 export default function Work() {
   return (
     <section className="blk rail" data-x="section.work">
       <span className="mono">/work</span>
-      <Decode className="big text-accent">Four things worth explaining.</Decode>
+      <Decode className="big text-accent">{`A room with ${WORK.length} walls.`}</Decode>
       <p className="lede">
-        This page is intentionally blank for now — the layout is the last thing left to design. The route,
-        its metadata and its place in the menu already exist, so nothing else has to change when it lands.
+        Turn it. Every wall is a project, and the one facing you opens into the case study — what it
+        was before, what shipped, and the number that changed.
       </p>
-      {/* ids are the link targets the stack tree on /experience jumps to —
-          :target does the highlight, so no state and no client component */}
-      <ul className="mt-4 grid max-w-[60ch] list-none gap-px border border-line bg-line p-0">
-        {[
-          ['onboarding', 'Onboarding funnel rebuild', 'react · xstate · bff'],
-          ['cards', 'Card controls, offline-first', 'flutter · riverpod · hive'],
-          ['bff', 'BFF response shaper', 'nestjs · redis'],
-          ['portfolio', 'This portfolio', 'next · gsap · webgl'],
-        ].map(([id, title, stack]) => (
-          <li
-            key={id}
-            id={id}
-            className="prow flex flex-wrap items-baseline justify-between gap-3 bg-void2 px-4 py-3"
-          >
-            <span className="font-semibold tracking-[-0.02em]">{title}</span>
-            <span className="mono">{stack}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="lede mt-6 text-soft">TODO(work): pick the treatment, then build the case studies.</p>
+
+      <Vault />
+
+      <div className="wk-note">
+        <p className="lede">
+          Each case is written as a diff, because the after only means something next to the before.
+          The minus lines are what the product was, the plus lines are what shipped, and the result
+          row carries the one number that moved — measured, not estimated.
+        </p>
+        <p className="tiny">
+          {WORK.length - REAL} of the {WORK.length} walls are placeholders while their copy is
+          written. They say so on the wall and again in the case, because a number you cannot source
+          is worse than no number.
+        </p>
+      </div>
+
+      <div className="wk-close" data-x="div.close">
+        <p className="wk-close-t">
+          The {REAL} with real numbers are the ones worth talking through.
+        </p>
+        <span className="wk-close-links">
+          <a className="ghost" href={ME.resume}>
+            résumé.pdf ↓
+          </a>
+          <a className="ghost" href="#contact-name">
+            get in touch →
+          </a>
+        </span>
+      </div>
     </section>
   )
 }
