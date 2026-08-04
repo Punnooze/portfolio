@@ -1,0 +1,487 @@
+/* ══ /work — the register ═════════════════════════════════════════════
+   Two columns: four rows that hold the whole body of work, and one case
+   that is always open. Nothing here has a closed state, so there is no
+   mode to enter or leave and no gesture to find. Everything visual is
+   built out of what the site already owns — the dither, the threshold
+   brackets, the mono data voice.
+   ══════════════════════════════════════════════════════════════════ */
+
+.rg {
+  display: grid;
+  grid-template-columns: minmax(232px, 0.74fr) minmax(0, 1.26fr);
+  gap: clamp(18px, 2.6vw, 34px);
+  align-items: start;
+}
+
+/* ── the register ─────────────────────────────────────────────────── */
+
+/* sticky, so the other three cases never leave while you read one */
+.rg-reg {
+  position: sticky;
+  top: calc(var(--bar) + 18px);
+}
+
+.rg-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.rg-top .mono {
+  font-size: 9.5px;
+}
+
+.rg-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.rg-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.3em minmax(0, 1fr);
+  gap: 11px;
+  align-items: start;
+  text-align: left;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  padding: 15px 12px 15px 11px;
+  /* the site draws its own pointer; a row is in Cursor.tsx's hot list */
+  cursor: none;
+}
+
+.rg-n {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--bone) 34%, transparent);
+  font-variant-numeric: tabular-nums;
+  padding-top: 3px;
+  transition: color 0.22s ease;
+}
+
+.rg-mid {
+  display: block;
+  min-width: 0;
+}
+
+.rg-t {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.017em;
+  line-height: 1.28;
+  text-wrap: balance;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rg-s {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: color-mix(in srgb, var(--bone) 38%, transparent);
+  transition: color 0.22s ease;
+}
+
+.rg-m {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.22s ease;
+}
+
+/* threshold brackets — the mark the faced alcove wore, kept */
+.rg-br {
+  position: absolute;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.rg-br:nth-of-type(1) {
+  top: 8px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.rg-br:nth-of-type(2) {
+  bottom: 8px;
+  border-right: 0;
+  border-top: 0;
+}
+
+.rg-row:hover .rg-n,
+.rg-row:hover .rg-s {
+  color: color-mix(in srgb, var(--bone) 58%, transparent);
+}
+.rg-row:hover .rg-t {
+  transform: translateX(3px);
+}
+
+.rg-row[data-on] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.rg-row[data-on] .rg-br {
+  opacity: 1;
+}
+.rg-row[data-on] .rg-n,
+.rg-row[data-on] .rg-m {
+  color: var(--accent);
+}
+
+/* ── the case ─────────────────────────────────────────────────────── */
+
+.rg-case {
+  border: 1px solid var(--line);
+  background: var(--void2);
+  min-width: 0;
+}
+
+/*
+ * The dither is the header, not an ornament beside the copy. It fades into the
+ * panel at the bottom so glyph rows never run underneath type — a full-bleed
+ * plate put rows straight through the title.
+ */
+.rg-band {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(126px, 15vw, 158px);
+  padding: 0 18px 13px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+/*
+ * Copy left, plate right — the one thing the vault's case layout got right and
+ * the reason a full-bleed plate was rejected there: glyph rows run through the
+ * title. Cut near-square and sized in cells, because `workPlate` composes by
+ * proportion and a 250×15 crop of it stretches into fax lines.
+ */
+.rg-plate {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  white-space: pre;
+  user-select: none;
+  color: color-mix(in srgb, var(--accent) 58%, transparent);
+}
+.rg-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--void2) 30%, transparent 82%),
+    linear-gradient(to bottom, transparent 52%, var(--void2) 97%);
+}
+
+.rg-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  /* stays clear of the plate rather than being masked over it */
+  max-width: 66%;
+}
+.rg-stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 52%, transparent);
+}
+.rg-stamp b {
+  font-weight: 500;
+  color: var(--accent);
+}
+.rg-title {
+  margin: 0;
+  font-size: clamp(19px, 2.5vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.rg-body {
+  padding: clamp(18px, 2.4vw, 26px) clamp(16px, 2.2vw, 24px) clamp(20px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* the one number that moved. The only display-scale type in the case, which is
+   why it is the only thing in here that gets an entrance */
+.rg-lead {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.rg-lead-v {
+  font-size: clamp(38px, 6.4vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.rg-lead span {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 60%, transparent);
+}
+
+.rg-thesis {
+  margin: 0;
+  max-width: 54ch;
+  font-size: clamp(15.5px, 1.5vw, 17px);
+  line-height: 1.55;
+  letter-spacing: -0.011em;
+  color: color-mix(in srgb, var(--bone) 88%, transparent);
+}
+
+.rg-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+}
+.rg-pair span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rg-pair b {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--bone) 90%, transparent);
+}
+.rg-pair em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 46%, transparent);
+}
+
+/* ── the diff, printed ────────────────────────────────────────────── */
+
+.rg-diff {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+.rg-diff > div {
+  white-space: pre;
+  animation: rg-print 200ms ease-out both;
+}
+.rg-diff > div[data-t='@'] {
+  color: var(--accent);
+  margin: 7px 0 3px;
+}
+.rg-diff > div[data-t='@']:first-child {
+  margin-top: 0;
+}
+.rg-diff > div[data-t='-'] {
+  color: color-mix(in srgb, var(--bone) 42%, transparent);
+}
+.rg-diff > div[data-t='+'] {
+  color: color-mix(in srgb, var(--bone) 92%, transparent);
+}
+
+@keyframes rg-print {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* ── the signal path ──────────────────────────────────────────────── */
+
+.rg-path {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-x: auto;
+}
+.rg-path .mono {
+  font-size: 9.5px;
+}
+.rg-path svg {
+  width: 100%;
+  min-width: 420px;
+  height: auto;
+  overflow: visible;
+}
+.rg-path rect {
+  fill: none;
+  stroke: var(--line);
+}
+.rg-path rect.on {
+  stroke: var(--accent);
+}
+.rg-path line {
+  stroke: color-mix(in srgb, var(--bone) 26%, transparent);
+}
+.rg-path text {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: color-mix(in srgb, var(--bone) 62%, transparent);
+}
+
+/* ── the cursor's extra state ─────────────────────────────────────── */
+
+/*
+ * Not a tooltip: the plate is generated, there is no image to load, and it hangs
+ * off the pointer the way the menu's ASCII peek hangs off a destination. Smoothed
+ * by a transition rather than a second rAF loop — Cursor.tsx is already running one.
+ */
+.rg-peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid var(--accent);
+  background: var(--void);
+  padding: 6px 7px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* clears the accent dot by margin, so JS owns `transform` outright */
+  margin: 15px 0 0 15px;
+  /* a hair of lag, which is the same thing that makes the dot read as physical */
+  transition: opacity 0.2s ease, transform 0.07s linear;
+  will-change: transform;
+}
+.rg-peek[data-on] {
+  opacity: 1;
+}
+.rg-peek pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 6.5px;
+  line-height: 1.02;
+  white-space: pre;
+  color: color-mix(in srgb, var(--accent) 72%, transparent);
+}
+.rg-peek span {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 54%, transparent);
+}
+
+/* ── page furniture ──────────────────────────────────────────────── */
+
+.rg-close {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 46px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.rg-close-t {
+  margin: 0;
+  max-width: 42ch;
+  font-size: clamp(17px, 2vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.rg-close-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rg-close-links a {
+  text-decoration: none;
+}
+
+/* ── responsive ──────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .rg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the rows are above the case here, so pinning them would cover it */
+  .rg-reg {
+    position: static;
+  }
+  .rg-row {
+    cursor: pointer;
+  }
+  /* no pointer to hang it off */
+  .rg-peek {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .rg-path svg {
+    min-width: 340px;
+  }
+  .rg-diff {
+    font-size: 11.5px;
+  }
+  /* The band is too narrow here to carry a plate as well as the copy — the same
+     call vault.css made about the alcove card, for the same reason: the stamp
+     wraps to two lines and the glyph rows end up behind the words. The lead
+     figure carries the case on a phone. */
+  .rg-plate,
+  .rg-band::after {
+    display: none;
+  }
+  .rg-band {
+    min-height: 0;
+    padding: 16px 15px 13px;
+  }
+  .rg-head {
+    max-width: 100%;
+  }
+}
+
+/* Motion is a site preference, not only an OS one, so it is gated on the
+   attribute the hook sets rather than on the media query alone. */
+.rg[data-still] .rg-diff > div,
+.rg[data-still] .rg-row .rg-t,
+.rg[data-still] .rg-peek {
+  animation: none;
+  transition: none;
+}

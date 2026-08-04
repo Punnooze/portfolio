@@ -22,7 +22,11 @@ export type Project = {
   role: string
   /** the one sentence someone reads before deciding to read the rest */
   thesis: string
-  /** exactly three — the case layout is built for three */
+  /**
+   * Exactly three. `tiles[0]` is the lead — the one number that moved — and it is
+   * the figure the register row and the display-scale line in the case both read,
+   * so the strongest one has to be first.
+   */
   tiles: [string, string][]
   diff: DiffLine[]
   path: { nodes: string[]; on: number }
@@ -32,7 +36,7 @@ export type Project = {
   draft?: boolean
 }
 
-export const WORK: Project[] = [
+const ALL: Project[] = [
   {
     id: 'onboarding',
     n: '01',
@@ -70,8 +74,8 @@ export const WORK: Project[] = [
     thesis:
       'Every card toggle round-tripped to the network, so the feature failed exactly where people use it — on a moving train.',
     tiles: [
-      ['14', 'components'],
       ['0', 'blocking reads'],
+      ['14', 'components'],
       ['1', 'replay queue'],
     ],
     diff: [
@@ -122,8 +126,8 @@ export const WORK: Project[] = [
     thesis:
       'A CV nobody opens, rebuilt as a machine you boot. Every number in the loader is measured at runtime, because developers check.',
     tiles: [
-      ['4', 'routes'],
       ['0', '3D libraries'],
+      ['4', 'routes'],
       ['7', 'runtime colour tokens'],
     ],
     diff: [
@@ -276,4 +280,20 @@ export const WORK: Project[] = [
   },
 ]
 
+/**
+ * Only the finished cases ship. The five drafts stay in the file above so their
+ * copy is not lost, but the register never renders a row it cannot source —
+ * nine rows where five said `placeholder` read as an unfinished body of work,
+ * which is the opposite of what is true. Delete a draft or promote one and
+ * nothing else needs touching.
+ */
+export const WORK: Project[] = ALL.filter((p) => !p.draft)
+
 export const byId = (id: string) => WORK.findIndex((p) => p.id === id)
+
+/**
+ * The primary tool, not the chain. `flutter · riverpod · hive` is the right
+ * answer to "how was it built" and the wrong answer to the question a register
+ * row is actually asked, which is "is this person a Flutter dev". One word.
+ */
+export const primary = (stack: string) => stack.split('·')[0].trim()

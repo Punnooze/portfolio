@@ -73,67 +73,9 @@
 .wordmark[aria-current] b { color: var(--accent); }
 .barspace { flex: 1; }
 
-/* ══ breadcrumb · every route, one fixed order ═════════════════════════
-   Same grammar as the full-screen menu, so the two never disagree about what a
-   colour means: accent says where you are, hover brightens and nudges. */
-.crumb {
-  display: inline-flex;
-  align-items: baseline;
-  min-width: 0;
-  padding: 14px 0;
-  margin: -14px 0;
-}
-.crumbseg {
-  appearance: none;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  white-space: nowrap;
-  /* each route is its own click target — height, not just a text run */
-  padding: 8px 4px 8px 10px;
-  margin-block: -8px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--bone) 42%, transparent);
-  transition: color 0.2s, transform 0.3s cubic-bezier(0.16, 0.9, 0.2, 1);
-}
-.crumbseg::before {
-  content: '/';
-  color: color-mix(in srgb, var(--bone) 22%, transparent);
-  margin-right: 6px;
-  transition: color 0.2s;
-}
-.crumbseg:first-child {
-  padding-left: 8px;
-}
-/* brighter and it moves, exactly like a menu item — never accent on hover,
-   because accent is what tells you which route you are on */
-.crumbseg:hover,
-.crumbseg:focus-visible {
-  color: var(--bone);
-  transform: translateX(3px);
-}
-.crumbseg:hover::before,
-.crumbseg:focus-visible::before {
-  color: color-mix(in srgb, var(--bone) 55%, transparent);
-}
-.crumbseg[aria-current] {
-  color: var(--accent);
-  cursor: default;
-  transform: none;
-}
-.crumbseg[aria-current]::before {
-  color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-@media (max-width: 760px) {
-  /* the full path does not fit a phone bar; the ⌘K menu carries it there, so
-     only the route you are on stays */
-  .crumbseg:not([aria-current]) { display: none; }
-  .crumbseg[aria-current] { padding-left: 0; }
-  .crumbseg[aria-current]::before { display: none; }
-}
+/* The breadcrumb lived here — every route in one fixed order, accent for the one
+   you were on. Cut with its markup: the full-screen menu is the same list with
+   room to be legible, and the bar was carrying a second copy of it at 11px. */
 
 .burger { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; }
 .burger i { display: block; width: 17px; height: 1.5px; background: var(--bone); transition: width 0.3s; }

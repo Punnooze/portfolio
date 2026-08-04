@@ -3,8 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { HANDLE, ROUTES } from '@/lib/site.config'
-import { useNavigate } from './RouteWipe'
+import { HANDLE } from '@/lib/site.config'
 import { useSite } from '@/lib/SiteState'
 import { ExposureDial } from './ExposureDial'
 import { InspectToggle } from './InspectToggle'
@@ -13,7 +12,6 @@ import './chrome.css'
 export function TopBar() {
   const path = usePathname()
   const { setMenuOpen, phase } = useSite()
-  const navigate = useNavigate()
 
   // --sp is the page's scroll fraction; the bar draws itself in to a pill as it
   // climbs and reopens on the way back up. CSS does the interpolation.
@@ -46,8 +44,13 @@ export function TopBar() {
     <header className="bar" ref={bar}>
       <div className="rail">
         <span className="brand">
-          {/* the wordmark IS the index link, so the crumb does not repeat it — it
-              carries "you are here" for `/` instead, the same accent as a segment */}
+          {/*
+           * The wordmark and the burger, and nothing between them. The crumb used to
+           * list every other route here; it was cut because the full-screen menu is
+           * already that list, done better — big type, index numbers, an ASCII peek
+           * per destination — and two copies of the site's navigation meant the bar
+           * was carrying a duplicate at 10px.
+           */}
           <Link
             href="/"
             className="wordmark"
@@ -56,21 +59,6 @@ export function TopBar() {
           >
             <b>{HANDLE}</b>
           </Link>
-          {/* every other route, in one fixed order, always visible. The order does
-              not change with the page — only which one is accent does, so the bar is
-              a map rather than a thing that rearranges itself under you */}
-          <span className="crumb">
-            {ROUTES.filter((r) => r.path !== '/').map((r) => (
-              <button
-                key={r.path}
-                className="crumbseg"
-                aria-current={r.path === path || undefined}
-                onClick={() => r.path !== path && navigate(r.path)}
-              >
-                {r.label}
-              </button>
-            ))}
-          </span>
         </span>
         <span className="barspace" />
         <ExposureDial />

@@ -23,12 +23,14 @@ export function Decode({
   ms = 620,
 }: {
   children: string
-  as?: 'h1' | 'h2' | 'h3'
+  /* `b` is here for the display-scale figure on /work, which is a number and not
+     a heading — the case already has its h2 */
+  as?: 'h1' | 'h2' | 'h3' | 'b'
   className?: string
   ms?: number
 }) {
   const reduce = useReducedMotion()
-  const host = useRef<HTMLHeadingElement>(null)
+  const host = useRef<HTMLElement>(null)
   const [shown, setShown] = useState<string | null>(null)
 
   useEffect(() => {
@@ -73,7 +75,9 @@ export function Decode({
 
   const Tag = as
   return (
-    <Tag ref={host} className={className}>
+    /* the tag is a union, so TS narrows the ref to the heading intersection —
+       it is only ever read as an Element for the observer */
+    <Tag ref={host as React.RefObject<HTMLHeadingElement>} className={className}>
       {shown ?? children}
     </Tag>
   )
