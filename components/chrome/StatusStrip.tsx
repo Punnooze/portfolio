@@ -14,7 +14,7 @@ const ITEMS = [
   'now <b>building this portfolio</b>',
   'last commit <i>feat(marquee): measured seamless loop</i>',
   'stack <b>next · flutter · nest</b>',
-  'open to <i>frontend roles</i>',
+  'shipping <i>web and mobile</i>',
 ]
 
 export function StatusStrip() {

@@ -269,10 +269,12 @@
 .tbody .art {
   /* 0.95 and not 1: block glyphs fill the whole em box, so anything above 1 opens
      hairline gaps between the rows and the letters stop being solid */
-  font-size: 12px; line-height: 0.95; letter-spacing: 0; margin: 4px 0 12px;
+  font-size: 10.5px; line-height: 0.95; letter-spacing: 0; margin: 2px 0 4px;
   color: color-mix(in srgb, var(--bone) 62%, transparent);
 }
-.tbody .art i { color: var(--accent); font-style: normal; }
+/* the blocks sit back off full accent: eight letters of solid fill at full
+   chroma is the loudest thing on the page and it out-shouts the copy above it */
+.tbody .art i { color: color-mix(in srgb, var(--accent) 74%, transparent); font-style: normal; }
 .tbody .art u { color: var(--olive); text-decoration: none; }
 .tbody table { border-collapse: collapse; }
 .tbody table td { padding: 0 18px 0 0; vertical-align: top; }
