@@ -76,11 +76,23 @@
   .cr { animation: none; }
 }
 
-/* the sequence ends on a live prompt, never a button */
-#terminal .waiting .await {
-  margin-left: 10px;
-  color: color-mix(in srgb, var(--bone) 42%, transparent);
-  letter-spacing: 0.08em;
+/* the sequence ends on a live prompt, never a button — but the instruction that
+   gets you past it is set to be read, not to be found */
+#terminal .await {
+  margin: 14px 0 10px;
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, var(--bone) 78%, transparent);
+  animation: await-in 0.5s ease-out both;
+}
+@keyframes await-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+#terminal .lskip { flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) {
+  #terminal .await { animation: none; }
 }
 #terminal .lbot {
   display: flex; justify-content: space-between; gap: 16px; padding-bottom: 4vh;

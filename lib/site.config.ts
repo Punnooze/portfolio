@@ -30,11 +30,17 @@ export const ROUTES = [
   { path: '/work', label: 'work', sub: 'four things worth explaining' },
   { path: '/experience', label: 'experience', sub: 'where the hours went' },
   { path: '/about', label: 'about', sub: 'the quiet parts' },
+  { path: '/contact', label: 'contact', sub: 'the form, and a pit to throw' },
 ] as const
 
 export type RoutePath = (typeof ROUTES)[number]['path']
 
-/** Exposure dial stops. Order matters — the knob walks this array. */
+/**
+ * Exposure dial stops. Order matters — the knob walks this array.
+ * Two stops, not four: `clay` and `newsprint` were each a half-step from a
+ * neighbour, and a bespoke rotary control is only readable if every detent is
+ * obviously a different room. Dark ground ⇄ print skin, and nothing between.
+ */
 export const STOPS = [
   {
     key: 'ember',
@@ -42,30 +48,20 @@ export const STOPS = [
     bone: '#F0E7DA', accent: '#D9532B', sig: '#8C3A22', olive: '#B9AFA2',
   },
   {
-    key: 'clay',
-    void: '#100C0B', void2: '#171211', panel: '#1D1715',
-    bone: '#EDE2D9', accent: '#C97A57', sig: '#7E4A3C', olive: '#A9A48F',
-  },
-  {
     key: 'vellum',
     void: '#E9E2D6', void2: '#F1EBE1', panel: '#F5F0E7',
     bone: '#191510', accent: '#A34B18', sig: '#8C2F26', olive: '#5C6141',
-  },
-  {
-    key: 'newsprint',
-    void: '#E4E1D8', void2: '#ECEAE2', panel: '#F1EFE8',
-    bone: '#14140F', accent: '#A8412A', sig: '#6E3A22', olive: '#6B6A56',
   },
 ] as const
 
 export type StopKey = (typeof STOPS)[number]['key']
 
 /** which stops are light grounds — used for color-scheme and nothing else */
-export const LIGHT_STOPS: readonly StopKey[] = ['vellum', 'newsprint']
+export const LIGHT_STOPS: readonly StopKey[] = ['vellum']
 export const isLight = (k: StopKey) => LIGHT_STOPS.includes(k)
 
-/** Rotation of the dial indicator per stop, in degrees. Four detents now. */
-export const STOP_ANGLES = [-58, -19, 19, 58]
+/** Rotation of the dial indicator per stop, in degrees. Two detents, symmetric. */
+export const STOP_ANGLES = [-42, 42]
 
 export const INSPECT_MODES = ['ambient', 'full', 'off'] as const
 export type InspectMode = (typeof INSPECT_MODES)[number]

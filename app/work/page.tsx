@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ME } from '@/lib/site.config'
 import { WORK } from '@/lib/work'
 import { Decode } from '@/components/common/Decode'
+import { Close } from '@/components/common/Close'
 import { Register } from '@/components/work/Register'
 
 export const metadata: Metadata = { title: `Work — ${ME.name}` }
@@ -28,17 +29,14 @@ export default function Work() {
 
       <Register />
 
-      <div className="rg-close" data-x="div.close">
-        <p className="rg-close-t">The rest is on the résumé. The interesting half is a conversation.</p>
-        <span className="rg-close-links">
-          <a className="ghost" href={ME.resume}>
-            résumé.pdf ↓
-          </a>
-          <a className="ghost" href="#contact-name">
-            get in touch →
-          </a>
-        </span>
-      </div>
+      <Close line="Four cases is what shipped. Where the hours actually went — three roles, two years, a number on every row — is the next page.">
+        <a className="ghost" href="/experience">
+          the timeline →
+        </a>
+        <a className="ghost" href={ME.resume}>
+          résumé.pdf ↓
+        </a>
+      </Close>
     </section>
   )
 }

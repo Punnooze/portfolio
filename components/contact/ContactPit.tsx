@@ -1,14 +1,18 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ME, HANDLE } from '@/lib/site.config'
+import { ME } from '@/lib/site.config'
 import { useSite, useReducedMotion } from '@/lib/SiteState'
-import { useNavigate } from './RouteWipe'
-import './footer.css'
+import './contact.css'
 
 /**
- * The footer is a pit. The contact links are rigid bodies: they drop in when the
- * footer comes into view, pile up on the floor, and can be dragged and thrown.
+ * `/contact` is a pit. The contact links are rigid bodies: they drop in when the
+ * pit comes into view, pile up on the floor, and can be dragged and thrown.
+ *
+ * This was the site's footer until it was cut. A footer on every route meant the
+ * ask arrived four times and never in a place you had chosen to be — and the
+ * status strip docking on its top edge every scroll frame is what made the
+ * marquees lag. It is one destination now, and the strip is plain `fixed` again.
  *
  * ponytail: the solver is ~80 lines of AABB — no physics dependency. Bodies are
  * axis-aligned boxes with equal mass and no angular dynamics; the tilt is
@@ -40,8 +44,9 @@ type Body = {
   held: boolean
 }
 
-export function Footer() {
+export function ContactPit() {
   const { phase } = useSite()
+  // nothing drops while the boot gate is still covering the viewport
   if (phase !== 'ready') return null
   return <Pit />
 }
@@ -121,7 +126,6 @@ function ContactForm({ reduced }: { reduced: boolean }) {
 function Pit() {
   const pit = useRef<HTMLDivElement>(null)
   const still = useRef(false)
-  const navigate = useNavigate()
   const reduced = useReducedMotion()
 
   useEffect(() => {
@@ -355,22 +359,9 @@ function Pit() {
     }
   }, [reduced])
 
-  const year = 2026
-
   return (
-    <footer className="foot" data-x="footer.contact" data-reduced={reduced ? '1' : undefined}>
-      <div className="rail footrail">
-        <div className="foothead">
-          <span className="mono">/contact</span>
-          <button
-            className="ghost"
-            onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })}
-          >
-            top ↑
-          </button>
-        </div>
-
-        <div className="footgrid">
+    <div className="cpit" data-x="section.contact" data-reduced={reduced ? '1' : undefined}>
+      <div className="footgrid">
           <ContactForm reduced={reduced} />
 
           <div className="pitside">
@@ -405,20 +396,10 @@ function Pit() {
               )}
             </div>
           </div>
-        </div>
-
-        <div className="footrule" />
-
-        <div className="footend mono">
-          <span>
-            © {year} {HANDLE}
-          </span>
-          <span className="footnote">{reduced ? 'links, at rest' : 'drag them · throw them'}</span>
-          <button className="linky" onClick={() => navigate('/work')}>
-            see the work →
-          </button>
-        </div>
       </div>
-    </footer>
+
+      <div className="footrule" />
+      <p className="footnote mono">{reduced ? 'links, at rest' : 'drag them · throw them'}</p>
+    </div>
   )
 }

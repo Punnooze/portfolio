@@ -9,7 +9,9 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
 /**
  * The theme control. A darkroom enlarger timer, not a sun/moon toggle:
- * drag to rotate, tap to advance, arrow keys step. Three detents.
+ * drag to rotate, tap to advance, arrow keys step. Two detents — ember and
+ * vellum. The stop is written beside it, because a bespoke rotary control at
+ * 11px with no word on it is a puzzle rather than a control.
  */
 export function ExposureDial() {
   const { stop, setStop, stopKey } = useSite()
@@ -35,7 +37,7 @@ export function ExposureDial() {
       aria-valuemax={STOPS.length - 1}
       aria-valuenow={stop}
       aria-valuetext={stopKey}
-      aria-label="Exposure — drag or use arrow keys to move between ember, clay and vellum"
+      aria-label="Exposure — drag or use arrow keys to switch between ember and vellum"
       onPointerDown={(e) => {
         setDragging(true)
         moved.current = false

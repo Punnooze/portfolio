@@ -236,7 +236,10 @@
   position: relative;
   border: 1px solid var(--line); background: var(--void2);
   display: flex; flex-direction: column;
-  height: clamp(440px, 66vh, 720px);
+  /* was 66vh / 720px, which put a mostly-empty black box between the stats and
+     the bottom of the page. The shell is a demonstration, not the content — it
+     needs to show the prompt and a screenful of scrollback, and no more. */
+  height: clamp(380px, 52vh, 500px);
 }
 .thead { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--line); }
 .thead .dots { display: flex; gap: 5px; }
@@ -307,7 +310,7 @@
 @media (max-width: 1080px) {
   .heroName { font-size: clamp(2.8rem, 12vw, 6.4rem); }
   .manifesto { font-size: clamp(15px, 2.4vw, 19px); }
-  .term { height: clamp(400px, 60vh, 560px); }
+  .term { height: clamp(360px, 50vh, 440px); }
 }
 @media (max-width: 620px) {
   .bedmask {

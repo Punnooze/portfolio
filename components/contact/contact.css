@@ -1,28 +1,13 @@
-/* ══ footer · the contact pit ══════════════════════════════════════
+/* ══ /contact · the pit ════════════════════════════════════════════
    The links are rigid bodies. Everything here except the chips is ordinary
-   layout; the chips are positioned by the solver in Footer.tsx and must stay
+   layout; the chips are positioned by the solver in ContactPit.tsx and must stay
    `position: absolute` with a top-left origin or the maths lies.            */
 
-.foot {
+.cpit {
   position: relative;
   z-index: 1;
-  border-top: 1px solid var(--line);
-  background: var(--void2);
-  /* no room reserved for the strip — it docks on the footer's top edge, above
-     this box, so it never covers the credits */
-  padding-block: clamp(34px, 5vw, 56px) 18px;
-  /* body reserves --strip at the bottom for the floating strip. The footer
-     docks it instead, so it reclaims that band — otherwise the page ends 30px
-     below the footer and the strip parks that far inside it. */
-  margin-bottom: calc(var(--strip) * -1);
   overflow: hidden;
-}
-
-.foothead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  margin-top: 26px;
 }
 
 /* form on the left, the pit keeps the right — the pit needs the width more than
@@ -32,7 +17,6 @@
   grid-template-columns: minmax(280px, 400px) 1fr;
   gap: clamp(24px, 4vw, 56px);
   align-items: end;
-  margin-top: 18px;
 }
 .pitside { min-width: 0; }
 
@@ -144,43 +128,25 @@
   border-top: 1px solid var(--line);
 }
 
-.footend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 18px;
-  padding-top: 14px;
-  color: var(--soft);
+.footnote {
+  margin: 14px 0 0;
+  color: color-mix(in srgb, var(--bone) 34%, transparent);
 }
-.footnote { color: color-mix(in srgb, var(--bone) 34%, transparent); }
-.linky {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  color: var(--accent);
-  cursor: pointer;
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
-}
-.linky:hover { border-bottom-color: var(--accent); }
 
 /* ── no sim: the chips are a plain row, still links ── */
-.foot[data-reduced] .pit {
+.cpit[data-reduced] .pit {
   height: auto;
   margin-top: 26px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-.foot[data-reduced] .chip {
+.cpit[data-reduced] .chip {
   position: static;
   cursor: pointer;
   transform: none;
 }
-.foot[data-reduced] .chip-dot::before { animation: none; }
+.cpit[data-reduced] .chip-dot::before { animation: none; }
 
 @media (max-width: 860px) {
   /* form first — a stacked pit above the ask reads as a toy in the way */

@@ -3,6 +3,7 @@ import { Timeline } from '@/components/home/Timeline'
 import { Stack } from '@/components/home/Stack'
 import { ME } from '@/lib/site.config'
 import { Decode } from '@/components/common/Decode'
+import { Close } from '@/components/common/Close'
 
 export const metadata: Metadata = { title: `Experience — ${ME.name}` }
 
@@ -31,6 +32,15 @@ export default function Experience() {
         <div className="mt-20">
           <Stack />
         </div>
+
+        <Close line="Two years, three roles, one number per row. That is the record — who keeps it, and how they work, is the next page.">
+          <a className="ghost" href="/about">
+            the person →
+          </a>
+          <a className="ghost" href={ME.resume}>
+            résumé.pdf ↓
+          </a>
+        </Close>
       </section>
     </>
   )

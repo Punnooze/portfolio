@@ -176,16 +176,28 @@ export function Register() {
             ))}
           </div>
 
-          {/* keyed, so the print restarts on a swap instead of reusing settled nodes */}
-          <div className="rg-diff" key={p.id}>
-            {p.diff.map(([t, c], i) => (
-              <div key={i} data-t={t} style={{ animationDelay: `${i * 20}ms` }}>
-                {t === '@' ? c : `${t} ${c}`}
-              </div>
-            ))}
-          </div>
+          {/*
+            The diff is the developer's version of the paragraph above it, and a
+            hiring manager reading this page is not going to read twenty lines of
+            it. Folded, so opening it is a choice. Keyed, so the print restarts on
+            a swap instead of reusing settled nodes.
+          */}
+          <details className="rg-fold" key={p.id}>
+            <summary>
+              the diff <span>{p.diff.filter(([t]) => t !== '@').length} lines</span>
+            </summary>
+            <div className="rg-diff">
+              {p.diff.map(([t, c], i) => (
+                <div key={i} data-t={t} style={{ animationDelay: `${i * 20}ms` }}>
+                  {t === '@' ? c : `${t} ${c}`}
+                </div>
+              ))}
+            </div>
+          </details>
 
-          <SignalPath key={`${p.id}-path`} p={p} />
+          {/* only on the case where the hop is the story — everywhere else it was
+              four boxes in a row restating the stack line at the top */}
+          {p.id === 'bff' ? <SignalPath key={`${p.id}-path`} p={p} /> : null}
         </div>
       </article>
 

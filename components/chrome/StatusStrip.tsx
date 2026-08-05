@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { HANDLE } from '@/lib/site.config'
 import { useSite } from '@/lib/SiteState'
 import { useSeamless } from '@/lib/useSeamless'
 import './chrome.css'
@@ -8,6 +9,9 @@ import './chrome.css'
 /**
  * The boot log's last line, promoted to furniture. Fixed to the bottom of every
  * route for the whole session, and seamless — copies are measured, not assumed.
+ * The © rides in the rotation: it was the only thing the deleted footer carried
+ * that a site legally wants on every page, and one strip is a cheaper home for
+ * it than a whole band of furniture.
  * TODO(content): wire to a cached edge route — GitHub last commit, WakaTime.
  */
 const ITEMS = [
@@ -15,6 +19,7 @@ const ITEMS = [
   'last commit <i>feat(marquee): measured seamless loop</i>',
   'stack <b>next · flutter · nest</b>',
   'shipping <i>web and mobile</i>',
+  `© 2026 <b>${HANDLE}</b>`,
 ]
 
 export function StatusStrip() {
@@ -35,34 +40,12 @@ function Strip() {
   }, [])
 
   /*
-   * At the bottom of the page the strip stops floating over the content and
-   * parks on the footer's top edge — --dock is how much of the footer is
-   * already on screen, so the two move as one piece.
+   * The strip used to dock on the footer's top edge, measured from a rAF scroll
+   * listener into a --dock variable. That is what made the marquees look like
+   * they lagged: a JS-positioned fixed element is always a frame behind the
+   * compositor, and everything beside it wasn't. With the footer gone there is
+   * nothing to dock to, so it is plain `fixed; bottom: 0` and never re-measured.
    */
-  useEffect(() => {
-    const el = host.current
-    if (!el) return
-    let queued = false
-    const paint = () => {
-      queued = false
-      const foot = document.querySelector('.foot')
-      const top = foot?.getBoundingClientRect().top ?? Infinity
-      const dock = Math.max(0, Math.min(foot?.clientHeight ?? 0, window.innerHeight - top))
-      el.style.setProperty('--dock', `${dock}px`)
-    }
-    const onScroll = () => {
-      if (queued) return
-      queued = true
-      requestAnimationFrame(paint)
-    }
-    paint()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [host])
 
   return (
     <div ref={host} className={`strip${up ? ' up' : ''}`}>

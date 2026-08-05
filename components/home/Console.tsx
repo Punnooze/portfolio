@@ -159,14 +159,14 @@ export function Console() {
       },
     },
     theme: {
-      arg: '<ember|clay|vellum|newsprint>',
+      arg: `<${STOPS.map((s) => s.key).join('|')}>`,
       help: 'turn the exposure dial',
       run: (a) => {
         const i = STOPS.findIndex((s) => s.key === a)
         if (i < 0)
           return print(
             'err',
-            `theme: ember, clay, vellum or newsprint — currently <i>${stopKey}</i>`,
+            `theme: ${STOPS.map((s) => s.key).join(' or ')} — currently <i>${stopKey}</i>`,
           )
         setStop(i)
         print('out', `<u>ok</u> exposure → <i>${a}</i>`)
@@ -230,17 +230,16 @@ export function Console() {
         ),
     },
     contact: {
-      help: 'jump to the form at the bottom, cursor already in it',
+      help: 'open the form, cursor already in it',
       run: () => {
-        // the footer is layout-level, so the form exists on every route
-        const el = document.getElementById('contact-name')
-        if (!el) return print('err', 'contact: the form is not mounted')
-        el.scrollIntoView({
-          behavior: reduced ? 'auto' : 'smooth',
-          block: 'center',
-        })
-        print('out', '<u>ok</u> the form is at the bottom of the page — start typing')
-        setTimeout(() => el.focus({ preventScroll: true }), reduced ? 0 : 620)
+        // the form is a route now, not a footer — so this is a navigation, and
+        // the focus has to wait for the wipe to put the page there
+        print('out', '<u>ok</u> routing to <i>/contact</i> — start typing')
+        navigate('/contact')
+        setTimeout(
+          () => document.getElementById('contact-name')?.focus({ preventScroll: true }),
+          reduced ? 0 : 900,
+        )
       },
     },
     sudo: {
@@ -350,7 +349,7 @@ export function Console() {
           'whoami',
           'ls',
           'stats',
-          'theme clay',
+          'theme vellum',
           'inspect full',
           'open /work',
           'contact',

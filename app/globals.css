@@ -168,6 +168,38 @@ section.blk {
   padding-block: clamp(46px, 8vw, 96px);
 }
 
+/* ═══ closing band ═══
+   Every route ends on one: a line and two links. It replaces the site-wide
+   footer, which said the same thing at the bottom of four pages whether or not
+   you had got anywhere — and whose top edge the status strip measured on every
+   scroll frame, which is what made the marquees lag. */
+.close {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 46px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.close-t {
+  margin: 0;
+  max-width: 42ch;
+  font-size: clamp(17px, 2vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.close-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.close-links a {
+  text-decoration: none;
+}
+
 main {
   padding-top: var(--bar);
 }

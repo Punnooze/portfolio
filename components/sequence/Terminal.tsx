@@ -73,14 +73,29 @@ export function Terminal() {
     }
 
     ;(async () => {
-      const lines: BootLine[] = await collectBootLines(stopKey)
+      // ponytail: collectBootLines is the only await before the first row, so
+      // it is the only place the gate can hang. 4s and we boot without metrics
+      // rather than leave a visitor staring at 0%.
+      const lines: BootLine[] = await Promise.race([
+        collectBootLines(stopKey),
+        new Promise<BootLine[]>((r) =>
+          setTimeout(() => r([{ level: 'warn', html: 'metrics timed out — <span class="dim">booting anyway</span>' }]), 4000),
+        ),
+      ])
       if (!alive) return
 
-      const seen = localStorage.getItem(LAST_SEEN)
-      localStorage.setItem(
-        LAST_SEEN,
-        new Date().toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
-      )
+      // storage throws outright in a locked-down or private context, and an
+      // unhandled rejection here strands the gate before its first row
+      let seen: string | null = null
+      try {
+        seen = localStorage.getItem(LAST_SEEN)
+        localStorage.setItem(
+          LAST_SEEN,
+          new Date().toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        )
+      } catch {
+        /* the session still runs, it just won't be remembered */
+      }
       push({
         kind: 'out',
         html: `last login: ${seen ? `<b>${seen}</b>` : '<i>never — first visit</i>'}`,
@@ -153,17 +168,9 @@ export function Terminal() {
   return (
     <div
       id="terminal"
-      role="button"
-      tabIndex={0}
-      aria-label={armed ? 'Press enter to enter the site' : 'Booting — press enter to skip'}
+      // the whole surface is clickable, but the worded button below is the
+      // accessible control — a role="button" here would nest one inside another
       onClick={() => (armed ? startWipe() : (skip.current = true))}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          if (armed) startWipe()
-          else skip.current = true
-        }
-      }}
     >
       <div className="motd">
         <div>
@@ -201,17 +208,32 @@ export function Terminal() {
               {USER}@<b>{HOST}</b>:~$
             </span>{' '}
             <span className="cr" />
-            <span className="await">press ↵ to enter</span>
           </div>
         )}
       </div>
+
+      {/*
+       * The invitation, in words, at a size somebody reads. It used to be 10px of
+       * mono in the corner next to the progress bar — the one instruction the
+       * whole gate depends on, set smaller than everything around it.
+       */}
+      {armed && <p className="await">press ↵ to run it — or click anywhere</p>}
 
       <div className="lfoot">
         <span className="prog">
           [{'■'.repeat(on)}
           <b>{'·'.repeat(CELLS - on)}</b>] {String(Math.round(pct * 100)).padStart(3, ' ')}%
         </span>
-        <span className="mono">{armed ? 'idle · awaiting input' : '↵ to skip ahead'}</span>
+        <button
+          className="ghost lskip"
+          onClick={(e) => {
+            e.stopPropagation()
+            if (armed) startWipe()
+            else skip.current = true
+          }}
+        >
+          {armed ? 'enter the site →' : 'skip the boot →'}
+        </button>
       </div>
 
       <div className="lbot">

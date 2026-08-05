@@ -16,20 +16,28 @@
   inherits: true;
   initial-value: 0;
 }
+/* registered so it can be transitioned — the pill tightens again when the routes
+   fold away, and an unregistered length would jump the width at the threshold */
+@property --pillw {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 840px;
+}
 .bar {
   --pill: var(--sp, 0);
-  /* wide enough for the crumb tree fully unfurled (measured: 816px), so the
-     path picker never gets clipped by the pill. plain length on purpose — a
-     min()/clamp() here substitutes into the width calc below and Chrome
-     resolves the whole thing to 0 */
+  /* wide enough for the whole route list, so it is never clipped by the pill.
+     plain length on purpose — a min()/clamp() here substitutes into the width
+     calc below and Chrome resolves the whole thing to 0 */
   --pillw: 840px;
   --pilldrop: 9px;
   /* the chrome layer's width, shared by the panel and the progress hairline */
   --chromew: calc(100% - (100% - var(--pillw)) * var(--pill));
   transform: translateY(calc(var(--pilldrop) * var(--pill)));
   /* smooths the per-frame scroll updates into one continuous move */
-  transition: --pill 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: --pill 0.42s cubic-bezier(0.22, 1, 0.36, 1), --pillw 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* folded, the pill has only the wordmark, the dial and one word to hold */
+.bar[data-fold] { --pillw: 520px; }
 /* one chrome layer that narrows and rounds — two cross-fading layers read as a
    wash showing through a pill, which is worse than either alone */
 .bar::before {
@@ -73,13 +81,147 @@
 .wordmark[aria-current] b { color: var(--accent); }
 .barspace { flex: 1; }
 
-/* The breadcrumb lived here — every route in one fixed order, accent for the one
-   you were on. Cut with its markup: the full-screen menu is the same list with
-   room to be legible, and the bar was carrying a second copy of it at 11px. */
+/* ══ the fold · routes ⇄ menu ══════════════════════════════════════════
+   Same grammar as the full-screen menu, so the two never disagree about what a
+   colour means: accent says where you are, hover brightens and nudges.
 
-.burger { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; }
-.burger i { display: block; width: 17px; height: 1.5px; background: var(--bone); transition: width 0.3s; }
-.burger:hover i:nth-child(2) { width: 10px; }
+   Both halves stay mounted for the life of the page. Nothing enters or leaves the
+   DOM, nothing re-measures, and the pill never jumps: only `max-width` and
+   `opacity` move, off widths measured into --rw / --mw by TopBar. The inner
+   .crumbin wrappers exist to be measured — the outer boxes are clipped, so their
+   own scrollWidth is not the answer.                                        */
+.crumb,
+.barmenu {
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+  /* the outer box carries the fold; the type inside is never squeezed */
+  transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.crumbin { display: inline-flex; align-items: baseline; white-space: nowrap; flex: 0 0 auto; }
+.crumb { max-width: var(--rw, 0px); padding: 14px 0; margin: -14px 0; }
+.barmenu { max-width: 0; }
+.bar[data-fold] .crumb { max-width: 0; }
+.bar[data-fold] .barmenu { max-width: var(--mw, 0px); transition-delay: 0.16s; }
+
+/* the routes retract toward the wordmark, outermost first — one gesture rather
+   than five things blinking out together. --i is set per item by TopBar. */
+.crumbseg,
+.menulink {
+  opacity: 1;
+  transition: opacity 0.18s linear, color 0.2s, transform 0.3s cubic-bezier(0.16, 0.9, 0.2, 1);
+}
+.bar[data-fold] .crumbseg { opacity: 0; transition-delay: calc(var(--i, 0) * 26ms); }
+/* coming back, the innermost arrives first — the fold runs backwards, not in a
+   second order of its own. --n is the last index, so this never goes negative
+   when the route list grows. */
+.crumbseg { transition-delay: calc((var(--n, 0) - var(--i, 0)) * 26ms); }
+/* the menu word lands only once the last route is gone, so it reads as a fold
+   and not a cross-fade */
+.menulink { opacity: 0; pointer-events: none; }
+.bar[data-fold] .menulink { opacity: 1; pointer-events: auto; transition-delay: 0.2s; }
+/* nothing hidden is ever clickable or in the tab order */
+.bar[data-fold] .crumbseg { pointer-events: none; }
+
+.crumbseg {
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  /* each route is its own click target — height, not just a text run */
+  padding: 8px 4px 8px 10px;
+  margin-block: -8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--bone) 42%, transparent);
+}
+.crumbseg::before {
+  content: '/';
+  color: color-mix(in srgb, var(--bone) 22%, transparent);
+  margin-right: 6px;
+  transition: color 0.2s;
+}
+.crumbseg:first-child {
+  padding-left: 8px;
+}
+/* brighter and it moves, exactly like a menu item — never accent on hover,
+   because accent is what tells you which route you are on */
+.crumbseg:hover,
+.crumbseg:focus-visible {
+  color: var(--bone);
+  transform: translateX(3px);
+}
+.crumbseg:hover::before,
+.crumbseg:focus-visible::before {
+  color: color-mix(in srgb, var(--bone) 55%, transparent);
+}
+.crumbseg[aria-current] {
+  color: var(--accent);
+  cursor: default;
+  transform: none;
+}
+.crumbseg[aria-current]::before {
+  color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* the burger carries the affordance, so nothing here is boxed or filled — a chip
+   inside the pill is a second ring inside the bar's own stroke */
+.menulink {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 8px 0 8px 12px;
+  margin-block: -8px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+  /* repeats the fold transition above — this block wins, so dropping opacity
+     here would kill the fold's fade */
+  transition: opacity 0.18s linear, color 0.2s;
+}
+.burger { display: flex; flex-direction: column; gap: 4px; }
+.burger i { display: block; width: 17px; height: 1.5px; background: var(--bone); transition: width 0.3s, background 0.2s; }
+/* middle rule retracts — the same fold gesture the route list uses */
+.menulink:hover .burger i:nth-child(2) { width: 10px; }
+.menulink:hover .burger i { background: var(--accent); }
+.menulink:hover { color: var(--accent); }
+.menulink kbd {
+  font: inherit;
+  /* reserved even while empty, so learning the platform does not shift the bar */
+  min-width: 4ch;
+  text-align: right;
+  color: color-mix(in srgb, var(--bone) 26%, transparent);
+}
+.menulink:hover kbd { color: color-mix(in srgb, var(--accent) 60%, transparent); }
+
+@media (max-width: 760px) {
+  /* the full path does not fit a phone bar; the menu carries it there, so only
+     the route you are on stays — and the menu word never folds away, or a phone
+     at the top of the page has no way into the rest of the site */
+  .crumbseg:not([aria-current]) { display: none; }
+  .crumbseg[aria-current] { padding-left: 0; }
+  .crumbseg[aria-current]::before { display: none; }
+  .barmenu,
+  .bar[data-fold] .barmenu { max-width: var(--mw, 0px); transition-delay: 0s; }
+  .menulink,
+  .bar[data-fold] .menulink { opacity: 1; pointer-events: auto; transition-delay: 0s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* a hard swap — the fold is the pleasure, not the information */
+  .crumb,
+  .barmenu,
+  .crumbseg,
+  .menulink { transition: none; transition-delay: 0s !important; }
+}
 
 /* ══ exposure dial ══ */
 .dial {
@@ -102,7 +244,7 @@
 
 /* ══ status strip · the loader's last line, kept ══ */
 .strip {
-  position: fixed; inset: auto 0 var(--dock, 0px) 0; z-index: 55; height: var(--strip);
+  position: fixed; inset: auto 0 0 0; z-index: 55; height: var(--strip);
   background: var(--panel); border-top: 1px solid var(--line);
   overflow: hidden; display: flex; align-items: center;
   transform: translateY(100%);
@@ -168,12 +310,25 @@
   transition: color 0.2s, transform 0.3s cubic-bezier(0.16, 0.9, 0.2, 1);
 }
 
+/* The menu moves focus to the row under the pointer, so the global focus ring
+   fired on hover — and .mitem is a full-width grid row, so it boxed the whole
+   line. The row already answers focus the same way it answers hover: brighter,
+   shifted 14px, sub-line revealed. That is the indicator; the outline was a
+   second one drawn around it. */
+.mitem:focus-visible { outline: none; }
+
 /* hover / keyboard focus = brighter and it moves. no accent. */
 .mitem:hover .w,
 .mitem:focus .w,
 .mitem:focus-visible .w {
   color: var(--bone);
   transform: translateX(14px);
+}
+
+/* contact is the point of the site, so it is already lit before you hover it —
+   dimmer than the you-are-here accent, which still has to win */
+.mitem[data-cta] .w {
+  color: color-mix(in srgb, var(--accent) 62%, transparent);
 }
 
 /* the route you are actually on = accent and a marker, and it does not move */
@@ -237,7 +392,6 @@
 }
 @media (max-width: 620px) {
   .bar .rail { gap: 8px; }
-  .crumb { display: none; }
   .inspect-mode { display: none; }
   .dial svg { width: 26px; height: 26px; }
   .dial .dlab { display: none; }

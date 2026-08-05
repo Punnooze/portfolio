@@ -129,15 +129,22 @@
   transform: translateX(3px);
 }
 
-.rg-row[data-on] {
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-}
+/* The selected row is marked by its number and a rule under the title. It used to
+   be an accent wash across the whole row, which at 9% over a dark ground reads as
+   a validation error rather than a selection. */
 .rg-row[data-on] .rg-br {
   opacity: 1;
 }
 .rg-row[data-on] .rg-n,
 .rg-row[data-on] .rg-m {
   color: var(--accent);
+}
+.rg-row[data-on] .rg-t {
+  color: var(--bone);
+  /* the text, not the row — a box-shadow rule here stretches the full column */
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 5px;
 }
 
 /* ── the case ─────────────────────────────────────────────────────── */
@@ -292,9 +299,36 @@
 
 /* ── the diff, printed ────────────────────────────────────────────── */
 
-.rg-diff {
+/* folded by default: the paragraph above already says what changed, and this is
+   the version for the reader who wants to see it in code */
+.rg-fold {
   border-top: 1px solid var(--line);
-  padding-top: 16px;
+  padding-top: 14px;
+}
+.rg-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+  transition: color 0.2s;
+}
+.rg-fold > summary::-webkit-details-marker { display: none; }
+.rg-fold > summary::before {
+  content: '▸';
+  margin-right: 8px;
+  display: inline-block;
+  color: var(--accent);
+  transition: transform 0.2s;
+}
+.rg-fold[open] > summary::before { transform: rotate(90deg); }
+.rg-fold > summary:hover { color: var(--bone); }
+.rg-fold > summary span { color: color-mix(in srgb, var(--bone) 26%, transparent); }
+
+.rg-diff {
+  padding-top: 14px;
   font-family: var(--mono);
   font-size: 12.5px;
   line-height: 1.75;
@@ -405,34 +439,7 @@
   color: color-mix(in srgb, var(--bone) 54%, transparent);
 }
 
-/* ── page furniture ──────────────────────────────────────────────── */
-
-.rg-close {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 46px;
-  border-top: 1px solid var(--line);
-  padding-top: 22px;
-}
-.rg-close-t {
-  margin: 0;
-  max-width: 42ch;
-  font-size: clamp(17px, 2vw, 24px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.rg-close-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rg-close-links a {
-  text-decoration: none;
-}
+/* the closing band moved to globals.css as `.close` — every route has one now */
 
 /* ── responsive ──────────────────────────────────────────────────── */
 

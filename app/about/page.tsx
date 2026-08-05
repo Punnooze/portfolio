@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { Marquee } from '@/components/home/Marquee'
 import { Portrait } from '@/components/home/Portrait'
 import { ME } from '@/lib/site.config'
 import { Decode } from '@/components/common/Decode'
+import { Close } from '@/components/common/Close'
 import { CircularText } from '@/components/common/CircularText'
 
 export const metadata: Metadata = { title: `About — ${ME.name}` }
@@ -10,25 +10,15 @@ export const metadata: Metadata = { title: `About — ${ME.name}` }
 export default function About() {
   return (
     <>
-      <section className="blk rail pb-6">
+      {/* one section, not two — stacked `.blk` siblings paid the padding twice and
+          pushed the portrait off the fold. The xs marquee that sat between them
+          scrolled the same sentence the second paragraph already says. */}
+      <section className="blk rail">
         <span className="mono">/about</span>
         <Decode className="big text-accent">The quiet parts.</Decode>
-      </section>
 
-      <Marquee
-        size="xs"
-        rows={[
-          {
-            text: 'state that survives a refresh · layouts that survive a translation ·',
-            seconds: 36,
-            invert: true,
-          },
-        ]}
-      />
-
-      <section className="blk rail">
         <div
-          className="grid items-start gap-6 md:grid-cols-[minmax(220px,340px)_1fr] md:gap-12"
+          className="mt-10 grid items-start gap-6 md:mt-14 md:grid-cols-[minmax(220px,340px)_1fr] md:gap-12"
           data-x="section.about"
         >
           <div className="relative">
@@ -72,6 +62,15 @@ export default function About() {
             </div>
           </div>
         </div>
+
+        <Close line="That is the quiet half. The loud half is four case studies and a shell you can type into.">
+          <a className="ghost" href="/work">
+            the work →
+          </a>
+          <a className="ghost" href="/contact">
+            get in touch →
+          </a>
+        </Close>
       </section>
     </>
   )
