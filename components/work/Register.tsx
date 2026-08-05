@@ -6,6 +6,7 @@ import { workPlate } from '@/lib/ascii'
 import { useReducedMotion } from '@/lib/SiteState'
 import { gsap, useMotion } from '@/lib/motion'
 import { Decode } from '@/components/common/Decode'
+import { takeScroll } from '@/components/chrome/SmoothScroll'
 import './register.css'
 
 /*
@@ -39,7 +40,19 @@ export function Register() {
   const [at, setAt] = useState(0)
   const rows = useRef<HTMLDivElement>(null)
   const band = useRef<HTMLPreElement>(null)
+  const kase = useRef<HTMLElement>(null)
   const p = WORK[at]
+
+  /* switching project mid-read leaves you halfway down someone else's case, so
+     every pick puts the section's top back under the bar — the register header
+     and the new case's own header, together, the way you first arrived */
+  const pick = (i: number) => {
+    setAt(i)
+    // the flick that brought you down here is still firing wheel events — hand
+    // the scroll over before asking for it, or the tail drags the page back
+    takeScroll()
+    kase.current?.scrollIntoView({ block: 'start' })
+  }
 
   /* the stack tree on /experience links to /work#bff — arrive on that case */
   useEffect(() => {
@@ -103,8 +116,8 @@ export function Register() {
               className="rg-row"
               data-on={i === at || undefined}
               aria-current={i === at || undefined}
-              onClick={() => setAt(i)}
-              onFocus={() => setAt(i)}
+              onClick={() => pick(i)}
+              onFocus={() => pick(i)}
             >
               <i className="rg-br" aria-hidden="true" />
               <i className="rg-br" aria-hidden="true" />
@@ -132,7 +145,7 @@ export function Register() {
         </div>
       </div>
 
-      <article className="rg-case" data-x="article.project">
+      <article className="rg-case" data-x="article.project" ref={kase}>
         <div className="rg-band">
           <pre className="rg-plate" ref={band} aria-hidden="true" />
           <div className="rg-head">

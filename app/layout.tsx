@@ -7,6 +7,7 @@ import { Cursor } from '@/components/chrome/Cursor'
 import { RouteWipe } from '@/components/chrome/RouteWipe'
 import { NoFlash } from '@/components/chrome/NoFlash'
 import { TopBar } from '@/components/chrome/TopBar'
+import { SmoothScroll } from '@/components/chrome/SmoothScroll'
 import { Menu } from '@/components/chrome/Menu'
 import { StatusStrip } from '@/components/chrome/StatusStrip'
 import { Terminal } from '@/components/sequence/Terminal'
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Wipe />
             <TopBar />
             <Menu />
+            <SmoothScroll />
             <main>{children}</main>
             <StatusStrip />
             <Cursor />

@@ -189,6 +189,8 @@
   border: 1px solid var(--line);
   background: var(--void2);
   min-width: 0;
+  /* picking a project scrolls its top back into view — clear the fixed bar */
+  scroll-margin-top: calc(var(--bar) + 18px);
 }
 
 /*
