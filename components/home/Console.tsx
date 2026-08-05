@@ -15,6 +15,7 @@ import {
 import { useSite, useReducedMotion } from '@/lib/SiteState'
 import './home.css'
 import { Decode } from '@/components/common/Decode'
+import { Prompt } from '@/components/common/Prompt'
 import { BOOT_ART, cachedBootLines, collectBootLines } from '@/components/sequence/metrics'
 
 type Line = { cls: 'echo' | 'out' | 'err' | 'dim' | 'art'; html: string }
@@ -269,7 +270,7 @@ export function Console() {
 
   return (
     <section className="blk rail" id="console" data-x="section.console" ref={shell}>
-      <span className="mono">/index · console</span>
+      <Prompt cmd="jobs" />
       <Decode className="big">The shell that booted this is still running.</Decode>
       <p className="lede">
         Same prompt as the landing, except now it takes your input and the commands drive the real

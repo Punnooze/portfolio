@@ -55,3 +55,15 @@
   gap: 12px;
   margin-top: 8px;
 }
+
+/* the live half of the readout: the cell under the pointer, ahead of the grid
+   size. Tabular figures, so five digits never reflow the caption row. */
+.pread {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pread b {
+  color: var(--accent);
+  font-weight: 400;
+  margin-right: 9px;
+}

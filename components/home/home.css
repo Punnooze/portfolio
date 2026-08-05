@@ -77,6 +77,7 @@
 .bcell {
   position: relative;
   border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--void2);
   padding: 16px 18px 30px;
   display: flex;
@@ -144,19 +145,21 @@
   background: linear-gradient(180deg, var(--void2) 30%, color-mix(in srgb, var(--accent) 9%, var(--void2)) 100%);
 }
 
-/* one cell inverts, exactly the way the marquee's middle row does */
+/*
+ * Was an inverted bone slab, "exactly the way the marquee's middle row does".
+ * It was the brightest region on the whole route and it sat ~120px above the
+ * shell, so the page's loudest pixels belonged to a 3-digit stat. Accent on dark
+ * still reads as the hot number and keeps the route on one set of colours.
+ */
 .b-hot {
-  background: var(--bone);
-  border-color: var(--bone);
-  color: var(--void);
+  background:
+    radial-gradient(ellipse 90% 120% at 12% 108%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 66%),
+    var(--void2);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
 }
-.b-hot .b-num { color: var(--sig); }
+.b-hot .b-num { color: var(--accent); }
 .b-hot .b-num small { color: inherit; }
-.b-hot .b-label { color: color-mix(in srgb, var(--void) 52%, transparent); }
-.b-hot:hover {
-  background: color-mix(in srgb, var(--bone) 93%, var(--accent));
-  border-color: color-mix(in srgb, var(--bone) 93%, var(--accent));
-}
+.b-hot:hover { border-color: color-mix(in srgb, var(--accent) 62%, var(--line)); }
 
 /* the live cell glows from the corner the dot sits in */
 .b-live {
@@ -234,12 +237,25 @@
 
 .term {
   position: relative;
-  border: 1px solid var(--line); background: var(--void2);
+  /*
+   * The shell was the only untreated ground on the page — flat --void2 and the
+   * same border token as a bento cell, while five of the seven cells carry a
+   * bespoke background. It is lifted by its frame and a cast shadow only:
+   * a scanline ruling was tried and read as texture over the transcript, an
+   * accent floor-glow read as a stain, and widening it past the rail read as a
+   * section from another site. Ground stays flat on purpose.
+   */
+  border: 1px solid color-mix(in srgb, var(--bone) 22%, transparent);
+  border-radius: 10px;
+  background: var(--void2);
+  /* depth from a cast shadow rather than from colour */
+  box-shadow: 0 26px 70px -40px color-mix(in srgb, var(--void) 90%, #000);
+  overflow: hidden;
   display: flex; flex-direction: column;
-  /* was 66vh / 720px, which put a mostly-empty black box between the stats and
-     the bottom of the page. The shell is a demonstration, not the content — it
-     needs to show the prompt and a screenful of scrollback, and no more. */
-  height: clamp(380px, 52vh, 500px);
+  /* Raised Aug 2026 from clamp(380px, 52vh, 500px). The old ceiling was set when
+     the shell was losing the page anyway and a taller box only meant more empty
+     black; now that it is framed and holds the transcript, it earns the height. */
+  height: clamp(440px, 66vh, 660px);
 }
 .thead { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--line); }
 .thead .dots { display: flex; gap: 5px; }

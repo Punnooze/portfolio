@@ -17,7 +17,16 @@ import { useNavigate } from '@/components/chrome/RouteWipe'
  * Matching against ROUTES rather than sniffing the href is what keeps `/resume.pdf`
  * from being mistaken for a route and handed to the router.
  */
-export function Close({ line, children }: { line: string; children: ReactNode }) {
+export function Close({
+  line,
+  note,
+  children,
+}: {
+  line: string
+  /** an optional mono line under the copy — /contact puts its coordinates here */
+  note?: ReactNode
+  children: ReactNode
+}) {
   const navigate = useNavigate()
   return (
     <div
@@ -30,7 +39,10 @@ export function Close({ line, children }: { line: string; children: ReactNode })
         navigate(href)
       }}
     >
-      <p className="close-t">{line}</p>
+      <p className="close-t">
+        {line}
+        {note ? <span className="close-note">{note}</span> : null}
+      </p>
       <span className="close-links">{children}</span>
     </div>
   )

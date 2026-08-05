@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { WORK, byId, primary, type Project } from '@/lib/work'
 import { workPlate } from '@/lib/ascii'
-import { useReducedMotion, useTouch } from '@/lib/SiteState'
+import { useReducedMotion } from '@/lib/SiteState'
 import { gsap, useMotion } from '@/lib/motion'
 import { Decode } from '@/components/common/Decode'
 import './register.css'
@@ -21,17 +21,24 @@ import './register.css'
  *   3. the diff prints line by line rather than fading in
  *   4. GSAP draws the signal path — the job tracker row 36 asked it to earn
  */
-/** one plate per project, cut on first hover and kept for the session */
+/** one plate per project, cut once and kept for the session */
 const THUMBS = new Map<string, string>()
+const specimen = (w: Project) => {
+  let g = THUMBS.get(w.id)
+  if (!g) {
+    /* coarse on purpose: 26 cols in a 74px gutter renders at 5px and reads as a
+       smudge. Fewer, larger cells make it legible as a dithered plate. */
+    g = workPlate(w.plate, 17, 10)
+    THUMBS.set(w.id, g)
+  }
+  return g
+}
 
 export function Register() {
-  const touch = useTouch()
   const reduce = useReducedMotion()
   const [at, setAt] = useState(0)
-  const [peek, setPeek] = useState<number | null>(null)
   const rows = useRef<HTMLDivElement>(null)
   const band = useRef<HTMLPreElement>(null)
-  const puck = useRef<HTMLDivElement>(null)
   const p = WORK[at]
 
   /* the stack tree on /experience links to /work#bff — arrive on that case */
@@ -56,35 +63,19 @@ export function Register() {
   }, [p])
 
   /*
-   * The peek plate is written straight into the node from the pointer handler and
-   * cached at module scope. It is not state: nothing about the page's shape depends
-   * on it, and a rasterise per hover — or a render per hover — would both be waste.
+   * Every row's specimen plate, cut once on mount. These used to exist only to be
+   * shown in a puck that followed the cursor on hover — so the four plates were
+   * built and then hidden from anyone who never hovered, or was on a phone. Now
+   * they are the register's left gutter and always on screen. Canvas work, so it
+   * stays in an effect and never runs in a render the server also performs.
    */
-  const thumb = useRef<HTMLPreElement>(null)
-  const cut = (w: Project) => {
-    let g = THUMBS.get(w.id)
-    if (!g) {
-      g = workPlate(w.plate, 30, 12)
-      THUMBS.set(w.id, g)
-    }
-    if (thumb.current) thumb.current.textContent = g
-  }
-
-  /*
-   * The peek follows the pointer directly — a transform per move, smoothed by a
-   * CSS transition rather than a second rAF loop. Cursor.tsx is already running
-   * one for the dot and there is no reason to run two.
-   */
+  const cells = useRef<(HTMLPreElement | null)[]>([])
   useEffect(() => {
-    if (peek === null || touch) return
-    const el = puck.current
-    if (!el) return
-    const move = (e: PointerEvent) => {
-      el.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`
-    }
-    addEventListener('pointermove', move, { passive: true })
-    return () => removeEventListener('pointermove', move)
-  }, [peek, touch])
+    WORK.forEach((w, i) => {
+      const el = cells.current[i]
+      if (el) el.textContent = specimen(w)
+    })
+  }, [])
 
   /* the register is four buttons, so this is nearly free */
   const onKey = (e: React.KeyboardEvent) => {
@@ -114,26 +105,26 @@ export function Register() {
               aria-current={i === at || undefined}
               onClick={() => setAt(i)}
               onFocus={() => setAt(i)}
-              onPointerEnter={(e) => {
-                if (e.pointerType === 'touch') return
-                if (puck.current) {
-                  puck.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`
-                }
-                cut(w)
-                setPeek(i)
-              }}
-              onPointerLeave={() => setPeek(null)}
             >
               <i className="rg-br" aria-hidden="true" />
               <i className="rg-br" aria-hidden="true" />
-              <span className="rg-n">{w.n}</span>
+              <pre
+                className="rg-spec"
+                aria-hidden="true"
+                ref={(el) => {
+                  cells.current[i] = el
+                }}
+              />
               <span className="rg-mid">
                 <span className="rg-t">{w.title}</span>
-                <span className="rg-s">
-                  {primary(w.stack)} · {w.year}
-                </span>
+                {/* the measured figure leads now — it is the answer to the only
+                    question this row is asked, and it used to be the third line */}
                 <span className="rg-m">
-                  {w.tiles[0][0]} {w.tiles[0][1]}
+                  <b>{w.tiles[0][0]}</b>
+                  <em>{w.tiles[0][1]}</em>
+                </span>
+                <span className="rg-s">
+                  {w.n} · {primary(w.stack)} · {w.year}
                 </span>
               </span>
             </button>
@@ -201,13 +192,6 @@ export function Register() {
         </div>
       </article>
 
-      {/* the cursor's extra state: over a row it carries that project's plate */}
-      {touch ? null : (
-        <div className="rg-peek" ref={puck} data-on={peek !== null || undefined} aria-hidden="true">
-          <pre ref={thumb} />
-          <span>{peek === null ? '' : `${WORK[peek].n} · ${WORK[peek].id}`}</span>
-        </div>
-      )}
     </div>
   )
 }

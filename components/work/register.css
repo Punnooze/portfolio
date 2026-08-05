@@ -41,8 +41,9 @@
 .rg-row {
   position: relative;
   display: grid;
-  grid-template-columns: 2.3em minmax(0, 1fr);
-  gap: 11px;
+  /* the specimen plate takes the gutter the bare row number used to hold */
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
   text-align: left;
   appearance: none;
@@ -55,14 +56,23 @@
   cursor: none;
 }
 
-.rg-n {
+/*
+ * The specimen. Same plate the cursor puck used to carry on hover, except it is
+ * on the page now — four dithered pieces of interface visible from first paint,
+ * on a page that otherwise shows a frontend engineer's work entirely as type.
+ */
+.rg-spec {
+  margin: 2px 0 0;
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--bone) 34%, transparent);
-  font-variant-numeric: tabular-nums;
-  padding-top: 3px;
-  transition: color 0.22s ease;
+  font-size: 7px;
+  line-height: 1.02;
+  letter-spacing: 0;
+  white-space: pre;
+  color: color-mix(in srgb, var(--accent) 62%, transparent);
+  transition: color 0.24s ease, opacity 0.24s ease;
+  opacity: 0.82;
+  /* the glyph block is wider than its column; the overflow is the point */
+  overflow: hidden;
 }
 
 .rg-mid {
@@ -80,24 +90,43 @@
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* demoted to the label line: the row is asked "is this person a Flutter dev",
+   and the stack answers that in 10px as well as it did in 12 */
 .rg-s {
   display: block;
-  margin-top: 5px;
+  margin-top: 7px;
   font-family: var(--mono);
-  font-size: 10.5px;
-  color: color-mix(in srgb, var(--bone) 38%, transparent);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--bone) 34%, transparent);
   transition: color 0.22s ease;
+  font-variant-numeric: tabular-nums;
 }
 
+/* the figure, promoted to the row's second line and to display scale */
 .rg-m {
-  display: block;
-  margin-top: 9px;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--bone) 62%, transparent);
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.rg-m b {
+  font-size: clamp(20px, 2.1vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: color-mix(in srgb, var(--bone) 78%, transparent);
   font-variant-numeric: tabular-nums;
   transition: color 0.22s ease;
+}
+.rg-m em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 40%, transparent);
 }
 
 /* threshold brackets — the mark the faced alcove wore, kept */
@@ -121,12 +150,16 @@
   border-top: 0;
 }
 
-.rg-row:hover .rg-n,
 .rg-row:hover .rg-s {
   color: color-mix(in srgb, var(--bone) 58%, transparent);
 }
 .rg-row:hover .rg-t {
   transform: translateX(3px);
+}
+/* the specimen lights instead of the cursor carrying a copy of it */
+.rg-row:hover .rg-spec {
+  opacity: 1;
+  color: color-mix(in srgb, var(--accent) 72%, transparent);
 }
 
 /* The selected row is marked by its number and a rule under the title. It used to
@@ -135,9 +168,12 @@
 .rg-row[data-on] .rg-br {
   opacity: 1;
 }
-.rg-row[data-on] .rg-n,
-.rg-row[data-on] .rg-m {
+.rg-row[data-on] .rg-m b {
   color: var(--accent);
+}
+.rg-row[data-on] .rg-spec {
+  opacity: 1;
+  color: color-mix(in srgb, var(--accent) 78%, transparent);
 }
 .rg-row[data-on] .rg-t {
   color: var(--bone);
@@ -230,11 +266,34 @@
   text-wrap: balance;
 }
 
+/*
+ * W4. The panel is ~785px wide and the copy stopped at ~610, so the two tile
+ * figures sat at 17px inside a dead right margin. They get their own column now,
+ * at display scale, and the diff still spans the full width underneath.
+ */
 .rg-body {
   padding: clamp(18px, 2.4vw, 26px) clamp(16px, 2.2vw, 24px) clamp(20px, 2.4vw, 26px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 168px);
+  column-gap: clamp(20px, 3vw, 40px);
+  row-gap: 20px;
+  align-content: start;
+}
+.rg-lead,
+.rg-thesis {
+  grid-column: 1;
+}
+.rg-fold,
+.rg-path {
+  grid-column: 1 / -1;
+}
+/* one narrow viewport rule, because two 96px figure columns beside a paragraph
+   is worse than the row it came from */
+@media (max-width: 760px) {
+  .rg-body { grid-template-columns: minmax(0, 1fr); }
+  .rg-lead,
+  .rg-thesis,
+  .rg-pair { grid-column: 1; }
 }
 
 /* the one number that moved. The only display-scale type in the case, which is
@@ -271,20 +330,28 @@
   color: color-mix(in srgb, var(--bone) 88%, transparent);
 }
 
+/* the right-hand figure column: a stack, not a row, and each figure gets a rule
+   above it so the set reads as a spec block rather than two loose numbers */
 .rg-pair {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 30px;
+  flex-direction: column;
+  gap: 14px;
+  align-self: start;
 }
 .rg-pair span {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
 }
 .rg-pair b {
-  font-family: var(--mono);
-  font-size: 17px;
-  font-weight: 700;
+  font-size: clamp(21px, 2.3vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--bone) 90%, transparent);
 }
@@ -394,50 +461,9 @@
   fill: color-mix(in srgb, var(--bone) 62%, transparent);
 }
 
-/* ── the cursor's extra state ─────────────────────────────────────── */
-
-/*
- * Not a tooltip: the plate is generated, there is no image to load, and it hangs
- * off the pointer the way the menu's ASCII peek hangs off a destination. Smoothed
- * by a transition rather than a second rAF loop — Cursor.tsx is already running one.
- */
-.rg-peek {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0;
-  border: 1px solid var(--accent);
-  background: var(--void);
-  padding: 6px 7px 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  /* clears the accent dot by margin, so JS owns `transform` outright */
-  margin: 15px 0 0 15px;
-  /* a hair of lag, which is the same thing that makes the dot read as physical */
-  transition: opacity 0.2s ease, transform 0.07s linear;
-  will-change: transform;
-}
-.rg-peek[data-on] {
-  opacity: 1;
-}
-.rg-peek pre {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 6.5px;
-  line-height: 1.02;
-  white-space: pre;
-  color: color-mix(in srgb, var(--accent) 72%, transparent);
-}
-.rg-peek span {
-  font-family: var(--mono);
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--bone) 54%, transparent);
-}
+/* The cursor-carried plate is gone. It showed each project's specimen only to a
+   visitor who hovered the row it belonged to — so the plates were built and then
+   withheld from everyone on a phone. They are `.rg-spec` in the register now. */
 
 /* the closing band moved to globals.css as `.close` — every route has one now */
 
@@ -453,10 +479,6 @@
   }
   .rg-row {
     cursor: pointer;
-  }
-  /* no pointer to hang it off */
-  .rg-peek {
-    display: none;
   }
 }
 
@@ -488,7 +510,7 @@
    attribute the hook sets rather than on the media query alone. */
 .rg[data-still] .rg-diff > div,
 .rg[data-still] .rg-row .rg-t,
-.rg[data-still] .rg-peek {
+.rg[data-still] .rg-spec {
   animation: none;
   transition: none;
 }

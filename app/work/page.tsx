@@ -3,6 +3,7 @@ import { ME } from '@/lib/site.config'
 import { WORK } from '@/lib/work'
 import { Decode } from '@/components/common/Decode'
 import { Close } from '@/components/common/Close'
+import { Prompt } from '@/components/common/Prompt'
 import { Register } from '@/components/work/Register'
 
 export const metadata: Metadata = { title: `Work — ${ME.name}` }
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: `Work — ${ME.name}` }
 export default function Work() {
   return (
     <section className="blk rail" data-x="section.work">
-      <span className="mono">/work</span>
+      <Prompt cmd="open /work" />
       <Decode className="big text-accent">{`${WORK.length} things worth explaining.`}</Decode>
       <p className="lede">
         Each one is written as a diff, because the after only means anything next to the before. The

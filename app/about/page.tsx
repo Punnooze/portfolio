@@ -3,6 +3,7 @@ import { Portrait } from '@/components/home/Portrait'
 import { ME } from '@/lib/site.config'
 import { Decode } from '@/components/common/Decode'
 import { Close } from '@/components/common/Close'
+import { Prompt } from '@/components/common/Prompt'
 import { CircularText } from '@/components/common/CircularText'
 
 export const metadata: Metadata = { title: `About — ${ME.name}` }
@@ -14,7 +15,7 @@ export default function About() {
           pushed the portrait off the fold. The xs marquee that sat between them
           scrolled the same sentence the second paragraph already says. */}
       <section className="blk rail">
-        <span className="mono">/about</span>
+        <Prompt cmd="cat about.md" />
         <Decode className="big text-accent">The quiet parts.</Decode>
 
         <div

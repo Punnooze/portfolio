@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ME } from '@/lib/site.config'
 import { Decode } from '@/components/common/Decode'
 import { Close } from '@/components/common/Close'
+import { Prompt } from '@/components/common/Prompt'
 import { ContactPit } from '@/components/contact/ContactPit'
 
 export const metadata: Metadata = { title: `Contact — ${ME.name}` }
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: `Contact — ${ME.name}` }
 export default function Contact() {
   return (
     <section className="blk rail">
-      <span className="mono">/contact</span>
+      <Prompt cmd="mail --compose" />
       <Decode className="big text-accent">Say something.</Decode>
       <p className="lede">
         The form goes straight to my inbox — a reply usually lands the same day. If you would rather
@@ -22,9 +23,24 @@ export default function Contact() {
         thrown.
       </p>
 
+      {/* the address in the clear, above the form: the one route to me that needs
+          no javascript and no trust in my inbox plumbing */}
+      <p className="mb-9">
+        <a className="bigmail" href={`mailto:${ME.email}`}>
+          {ME.email}
+        </a>
+      </p>
+
       <ContactPit />
 
-      <Close line="Bengaluru, IST. Open to frontend work on product surfaces that get used, not admired.">
+      <Close
+        line="Bengaluru, IST. Open to frontend work on product surfaces that get used, not admired."
+        note={
+          <>
+            12.9716° N &nbsp;·&nbsp; 77.5946° E &nbsp;·&nbsp; UTC+05:30
+          </>
+        }
+      >
         <a className="ghost" href={ME.resume}>
           résumé.pdf ↓
         </a>

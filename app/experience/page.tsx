@@ -4,6 +4,7 @@ import { Stack } from '@/components/home/Stack'
 import { ME } from '@/lib/site.config'
 import { Decode } from '@/components/common/Decode'
 import { Close } from '@/components/common/Close'
+import { Prompt } from '@/components/common/Prompt'
 
 export const metadata: Metadata = { title: `Experience — ${ME.name}` }
 
@@ -18,7 +19,7 @@ export default function Experience() {
         on a sibling section would silently do nothing.
       */}
       <section className="blk rail">
-        <span className="mono">/experience</span>
+        <Prompt cmd="open /experience" />
         <Decode className="big text-accent">Where the hours went.</Decode>
         <p className="lede">
           Spine draws on scroll, rows stagger in, and the marker tracks your scroll position like a playhead.

@@ -18,10 +18,57 @@
   gap: clamp(24px, 4vw, 56px);
   align-items: end;
 }
-.pitside { min-width: 0; }
+/*
+ * The wordmark and the pit occupy one cell rather than the pit being dragged back
+ * over the wordmark with a negative margin equal to its own height. That trick
+ * only held while the pit was shorter than the type it covered: the moment the
+ * play area grew past it the pit's top edge went above `.cpit`, which hides its
+ * overflow, so the top of the box — and anything dragged into it — was clipped
+ * off the page. One cell means the column is always as tall as the taller of the
+ * two, and every pixel the solver can reach is on screen.
+ */
+.pitside {
+  min-width: 0;
+  display: grid;
+  grid-template-areas: 'stage';
+}
+.pitside > .footbig,
+.pitside > .pit {
+  grid-area: stage;
+}
+
+/* ── the form, in the console's clothes ──
+   Window chrome and a transcript receipt on the outside; three labelled fields
+   and a button on the inside. The classes are local rather than reusing .term /
+   .thead from home.css, because that sheet is only bundled with `/`. */
+.cwin {
+  border: 1px solid color-mix(in srgb, var(--bone) 22%, transparent);
+  border-radius: 10px;
+  background: var(--void2);
+  box-shadow: 0 26px 70px -40px color-mix(in srgb, var(--void) 90%, #000);
+  overflow: hidden;
+}
+.cwin-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.cwin-dots { display: flex; gap: 5px; }
+.cwin-dots i { width: 7px; height: 7px; border-radius: 50%; }
+.cwin-dots i:nth-child(1) { background: var(--sig); }
+.cwin-dots i:nth-child(2) { background: var(--accent); }
+.cwin-dots i:nth-child(3) { background: var(--olive); }
+.cwin-tt {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--bone);
+}
 
 /* ── the form ── */
-.cform { display: flex; flex-direction: column; gap: 12px; }
+.cform { display: flex; flex-direction: column; gap: 12px; padding: 15px 15px 16px; }
 .cf { display: flex; flex-direction: column; gap: 5px; }
 .cf > .mono { color: var(--soft); }
 .cf input,
@@ -51,12 +98,26 @@
 .cfrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .cfsend { cursor: pointer; }
 .cfsend:disabled { opacity: 0.6; cursor: wait; }
-.cfnote { color: color-mix(in srgb, var(--bone) 38%, transparent); }
-.cfnote.good { color: var(--accent); }
-.cfnote.bad { color: var(--sig); }
+
+/* the receipt, printed as shell output — same `ok` in olive the boot log uses,
+   `err` in oxblood. One line, and it is the only thing here that is a costume. */
+.cfout {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--bone) 68%, transparent);
+  min-height: 1.4em;
+}
+.cfout u { text-decoration: none; color: var(--olive); }
+.cfout[data-s='error'] { color: var(--sig); }
+.cfout[data-s='error'] u { color: var(--sig); }
+.cfout-idle { color: color-mix(in srgb, var(--bone) 34%, transparent); }
 
 .footbig {
-  margin: 10px 0 0;
+  margin: 0;
+  /* the back wall of the pit: it sits on the floor the chips land on */
+  align-self: end;
   font-size: clamp(3rem, 13vw, 9.5rem);
   line-height: 0.84;
   letter-spacing: -0.055em;
@@ -68,10 +129,13 @@
   pointer-events: none;
 }
 
+/* Taller play area, on purpose: the chips are throwable and 300px of headroom
+   meant anything you flung hit the ceiling immediately. No negative margin — the
+   pit shares its grid cell with the wordmark, so growing it can never push the
+   box past the edge that clips it. */
 .pit {
   position: relative;
-  height: clamp(200px, 26vw, 300px);
-  margin-top: calc(clamp(200px, 26vw, 300px) * -1);
+  min-height: clamp(320px, 42vw, 520px);
   touch-action: pan-y;
 }
 /* no floor line of its own — .footrule below is the floor the chips land on */

@@ -128,6 +128,16 @@ button {
   color: var(--soft);
 }
 
+/* the route eyebrow — a line of the same shell session, not a bare path. `.ps`
+   itself is defined once in sequence.css and shared with the boot log. */
+.peyebrow {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.peyebrow i { color: var(--bone); font-style: normal; }
+
 .ghost {
   appearance: none;
   background: transparent;
@@ -157,6 +167,24 @@ h2.big {
   margin: 0 0 6px;
   text-wrap: balance;
 }
+
+/* the address, at the scale of a headline — the one thing on /contact that works
+   with no javascript, no form and no trust in my inbox plumbing */
+a.bigmail {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: clamp(1.05rem, 3.4vw, 2.15rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--bone);
+  text-decoration: none;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  padding-bottom: 3px;
+  transition: color 0.2s, border-color 0.2s;
+  /* the address is long and must be allowed to break rather than push the page */
+  word-break: break-word;
+}
+a.bigmail:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
 p.lede {
   margin: 0 0 22px;
@@ -190,6 +218,19 @@ section.blk {
   font-weight: 700;
   letter-spacing: -0.03em;
   text-wrap: balance;
+}
+/* the coordinates under /contact's line — a fact, in the data voice, at the size
+   the data voice is used everywhere else */
+.close-note {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
 }
 .close-links {
   display: flex;
@@ -231,17 +272,10 @@ body::before {
       0deg,
       color-mix(in srgb, var(--bone) 2.4%, transparent) 0 1px,
       transparent 1px 46px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--accent) 3.5%, transparent) 0 1px,
-      transparent 1px 230px
-    ),
-    radial-gradient(
-      ellipse 120% 90% at 78% 8%,
-      color-mix(in srgb, var(--accent) 4%, transparent) 0%,
-      transparent 62%
     );
+  /* the accent 230px rule and the corner bloom came out — a page-wide accent wash
+     tints every dark surface on top of it, so nothing can be made to stand out by
+     lighting it. The weave is bone hairlines only now. */
 }
 /* content sits above the weave */
 main > * {

@@ -23,7 +23,8 @@ export function Portrait() {
   const [text, setText] = useState('')
   const [rows, setRows] = useState(40)
   const [ready, setReady] = useState(false)
-  const [spot, setSpot] = useState<{ x: number; y: number } | null>(null)
+  /* `c` and `r` are the glyph cell under the pointer — the readout's live half */
+  const [spot, setSpot] = useState<{ x: number; y: number; c?: number; r?: number } | null>(null)
   const [font, setFont] = useState({ size: 8, line: 8 })
 
   const img = useRef<HTMLImageElement | null>(null)
@@ -112,7 +113,17 @@ export function Portrait() {
         onPointerMove={(e) => {
           if (touch) return
           const r = e.currentTarget.getBoundingClientRect()
-          setSpot({ x: clamp(e.clientX - r.left, 0, r.width), y: clamp(e.clientY - r.top, 0, r.height) })
+          const x = clamp(e.clientX - r.left, 0, r.width)
+          const y = clamp(e.clientY - r.top, 0, r.height)
+          /* the cell under the pointer, for the readout. Derived from the box and
+             the grid rather than from the font metrics — the advance width is a
+             measured ratio and rounding it twice drifts by a column at the edge. */
+          setSpot({
+            x,
+            y,
+            c: Math.min(cols, Math.floor((x / r.width) * cols) + 1),
+            r: Math.min(rows, Math.floor((y / r.height) * rows) + 1),
+          })
         }}
         onPointerLeave={() => !touch && setSpot(null)}
       >
@@ -139,7 +150,15 @@ export function Portrait() {
 
       <div className="pcap">
         <span className="mono">{touch ? 'the spotlight drifts on its own' : 'point at it'}</span>
-        <span className="mono">
+        {/* A1 — the grid size was always here; the cell you are pointing at was
+            already being computed for the spotlight and never shown. Tabular so
+            the readout does not jitter its own width as the digits change. */}
+        <span className="mono pread">
+          {spot?.c ? (
+            <b>
+              {String(spot.c).padStart(2, '0')},{String(spot.r).padStart(2, '0')}
+            </b>
+          ) : null}
           {cols}×{rows} glyphs
         </span>
       </div>

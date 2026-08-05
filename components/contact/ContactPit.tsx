@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ME } from '@/lib/site.config'
+import { HOST, ME, USER } from '@/lib/site.config'
 import { useSite, useReducedMotion } from '@/lib/SiteState'
 import './contact.css'
 
@@ -42,6 +42,8 @@ type Body = {
   h: number
   rot: number
   held: boolean
+  /** true once the body has been inside the pit — see the ceiling in `step` */
+  roofed?: boolean
 }
 
 export function ContactPit() {
@@ -84,42 +86,70 @@ function ContactForm({ reduced }: { reduced: boolean }) {
     }
   }
 
+  /*
+   * Shell on the outside, ordinary form on the inside. The window chrome and the
+   * transcript receipt are the costume; the interface underneath is three labelled
+   * fields and a button. Nothing here ever asks anyone to type a command — someone
+   * who has never opened a terminal fills this in exactly as they would any form.
+   */
   return (
-    <form className="cform" onSubmit={submit} noValidate={false}>
-      <label className="cf">
-        <span className="mono">name</span>
-        <input id="contact-name" name="name" required maxLength={120} autoComplete="name" />
-      </label>
-      <label className="cf">
-        <span className="mono">email</span>
-        <input name="email" type="email" required maxLength={200} autoComplete="email" />
-      </label>
-      <label className="cf">
-        <span className="mono">message</span>
-        <textarea name="message" required maxLength={4000} rows={4} />
-      </label>
-
-      {/* honeypot — off-screen, never focusable, never announced */}
-      <input
-        className="cf-pot"
-        name="company"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-      />
-
-      <div className="cfrow">
-        <button className="ghost cfsend" type="submit" disabled={state === 'sending'}>
-          {state === 'sending' ? 'sending…' : state === 'sent' ? 'sent ✓' : 'send ↵'}
-        </button>
-        <span
-          className={`mono cfnote${state === 'error' ? ' bad' : state === 'sent' ? ' good' : ''}`}
-          aria-live="polite"
-        >
-          {note || (reduced ? 'straight to my inbox' : 'goes straight to my inbox')}
+    <div className="cwin">
+      <div className="cwin-h">
+        <span className="cwin-dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="cwin-tt">
+          {USER}@{HOST} — compose
         </span>
       </div>
-    </form>
+
+      <form className="cform" onSubmit={submit} noValidate={false}>
+        <label className="cf">
+          <span className="mono">your name</span>
+          <input id="contact-name" name="name" required maxLength={120} autoComplete="name" />
+        </label>
+        <label className="cf">
+          <span className="mono">your email</span>
+          <input name="email" type="email" required maxLength={200} autoComplete="email" />
+        </label>
+        <label className="cf">
+          <span className="mono">message</span>
+          <textarea name="message" required maxLength={4000} rows={4} />
+        </label>
+
+        {/* honeypot — off-screen, never focusable, never announced */}
+        <input
+          className="cf-pot"
+          name="company"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+        />
+
+        <div className="cfrow">
+          <button className="ghost cfsend" type="submit" disabled={state === 'sending'}>
+            {state === 'sending' ? 'sending…' : state === 'sent' ? 'sent ✓' : 'send ↵'}
+          </button>
+        </div>
+
+        {/* the receipt prints as shell output — `ok` in olive the way the boot log
+            does it, `err` in oxblood. Still one aria-live region, so a screen
+            reader hears the plain sentence and none of the costume. */}
+        <p className="cfout" data-s={state} aria-live="polite">
+          {state === 'sent' || state === 'error' ? (
+            <>
+              <u>{state === 'error' ? 'err' : 'ok'}</u> {note}
+            </>
+          ) : (
+            <span className="cfout-idle">
+              {state === 'sending' ? note : reduced ? 'straight to my inbox' : 'goes straight to my inbox'}
+            </span>
+          )}
+        </p>
+      </form>
+    </div>
   )
 }
 
@@ -185,6 +215,21 @@ function Pit() {
           b.vy = -b.vy * BOUNCE
           b.vx *= GROUND
         }
+        /*
+         * The ceiling. There were three walls and a floor, so anything thrown hard
+         * enough left through the top — and `.cpit` clips its overflow, so the chip
+         * did not come back visibly, it just vanished off the page.
+         *
+         * It cannot be an unconditional wall at y=0: the bodies enter the pit by
+         * falling into it from y = -70 and up, so a wall there would block their own
+         * entrance and leave them stacked above the box. `roofed` arms the ceiling
+         * per body, the first frame that body is actually inside.
+         */
+        if (b.y >= 0) b.roofed = true
+        else if (b.roofed) {
+          b.y = 0
+          b.vy = -b.vy * BOUNCE
+        }
       }
 
       for (let i = 0; i < bodies.length; i++) {
@@ -213,6 +258,25 @@ function Pit() {
             a.vx *= GROUND
             b.vx *= GROUND
           }
+        }
+      }
+
+      /*
+       * Containment, after the separation pass and not only inside the integrator.
+       * Resolving an overlap moves bodies directly, so a pile settling could shove
+       * the body on top of it straight back out through the ceiling — and then the
+       * resting-contact rule below zeroed its velocity, the loop went to sleep, and
+       * the chip stayed parked above the box for good. This is the last word on
+       * position every frame, so no earlier pass can leave a body outside the pit.
+       */
+      for (const b of bodies) {
+        if (b.x < 0) b.x = 0
+        else if (b.x + b.w > W) b.x = W - b.w
+        if (b.y + b.h > H) b.y = H - b.h
+        if (b.y >= 0) b.roofed = true
+        else if (b.roofed) {
+          b.y = 0
+          if (b.vy < 0) b.vy = 0
         }
       }
 
@@ -308,8 +372,14 @@ function Pit() {
     const onMove = (e: PointerEvent) => {
       if (!grab) return
       const r = host.getBoundingClientRect()
+      /*
+       * Both axes clamp to the pit, and the top clamps at 0 like the floor clamps
+       * at H. It used to allow -200, which let you park a chip above the box —
+       * where `.cpit` clips its overflow, so the chip sat visibly cut in half with
+       * no way to tell it was still draggable. A wall you can see is a wall.
+       */
       const nx = Math.max(0, Math.min(W - grab.b.w, e.clientX - r.left - grab.dx))
-      const ny = Math.max(-200, Math.min(H - grab.b.h, e.clientY - r.top - grab.dy))
+      const ny = Math.max(0, Math.min(H - grab.b.h, e.clientY - r.top - grab.dy))
       const dt = Math.max(0.008, (e.timeStamp - grab.t) / 1000)
       grab.moved += Math.abs(nx - grab.b.x) + Math.abs(ny - grab.b.y)
       grab.b.vx = Math.max(-3000, Math.min(3000, (nx - grab.b.x) / dt))
