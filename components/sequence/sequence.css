@@ -11,9 +11,17 @@
    log's 1.95 would open gaps straight through the letters */
 .lg .art {
   font-size: 12px; line-height: 0.95; letter-spacing: 0; white-space: pre;
-  margin: 6px 0 12px; color: color-mix(in srgb, var(--bone) 62%, transparent);
-  overflow-x: auto;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+  /* full-bleed: the banner is 80 mono columns wide and the shell's side padding
+     is the only thing that pushes it into a scroll, so it takes the padding back
+     and pays it as its own, leaving the gutter for reading, not for clipping */
+  margin: 6px calc(-1 * clamp(16px, 5vw, 60px)) 12px;
+  padding-inline: clamp(16px, 5vw, 60px);
+  /* the banner overflows narrow viewports by design — still swipeable, but a
+     visible track under it reads as chrome the shell shouldn't have */
+  overflow-x: auto; scrollbar-width: none;
 }
+.lg .art::-webkit-scrollbar { display: none; }
 .lg .art i { color: var(--accent); font-style: normal; }
 .lg .art u { color: var(--olive); text-decoration: none; }
 
