@@ -30,7 +30,7 @@ export default function Work() {
 
       <Register />
 
-      <Close line="Four cases is what shipped. Where the hours actually went — three roles, two years, a number on every row — is the next page.">
+      <Close line="Four projects is what shipped. Where the hours actually went — three roles, two years, a number on every row — is the next page.">
         <a className="ghost" href="/experience">
           the timeline →
         </a>

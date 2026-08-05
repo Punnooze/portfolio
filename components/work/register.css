@@ -283,6 +283,44 @@
 .rg-thesis {
   grid-column: 1;
 }
+/*
+ * The shot. Full width of the panel and first in the body, because a project is
+ * a thing someone wants to see before they read about it. 16:9 is fixed and the
+ * image is cropped to it rather than letterboxed, so a shot delivered at the
+ * wrong ratio cannot change the height of everything below it.
+ */
+.rg-shot {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.rg-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--void);
+}
+.rg-shot figcaption {
+  /* the caption says the shot is a stand-in — it comes out with the placeholders */
+  font-size: 9.5px;
+  color: color-mix(in srgb, var(--bone) 32%, transparent);
+}
+
+/* stays in the copy column: spanning both pushed the figure column below it, and
+   the figures belong beside the prose, not under it */
+.rg-detail {
+  grid-column: 1;
+  margin: -8px 0 0;
+  font-size: clamp(14px, 1.35vw, 15.5px);
+  line-height: 1.62;
+  letter-spacing: -0.006em;
+  color: color-mix(in srgb, var(--bone) 62%, transparent);
+}
 .rg-fold,
 .rg-path {
   grid-column: 1 / -1;
@@ -293,7 +331,9 @@
   .rg-body { grid-template-columns: minmax(0, 1fr); }
   .rg-lead,
   .rg-thesis,
+  .rg-detail,
   .rg-pair { grid-column: 1; }
+  .rg-pair { grid-row: auto; }
 }
 
 /* the one number that moved. The only display-scale type in the case, which is
@@ -334,7 +374,9 @@
    above it so the set reads as a spec block rather than two loose numbers */
 .rg-pair {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  /* row 1 is the shot, which spans both columns — pinning the figures to row 1
+     pushed the shot below them, so they span from wherever they land instead */
+  grid-row: span 2;
   display: flex;
   flex-direction: column;
   gap: 14px;

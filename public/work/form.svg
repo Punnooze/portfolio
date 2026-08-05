@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Placeholder screenshot: onboarding funnel">
+  <!-- PLACEHOLDER asset. Hex is literal on purpose: this is a stand-in image,
+       not a component, and it is replaced by a real screenshot. -->
+  <rect width="1600" height="900" fill="#0b0e18"/>
+  <g stroke="#e6eaf7" stroke-opacity="0.05">
+    <path d="M0 .5H1600M0 150.5H1600M0 300.5H1600M0 450.5H1600M0 600.5H1600M0 750.5H1600"/>
+    <path d="M200.5 0V900M400.5 0V900M600.5 0V900M800.5 0V900M1000.5 0V900M1200.5 0V900M1400.5 0V900"/>
+  </g>
+  <rect x="96" y="80" width="1408" height="740" rx="14" fill="#111629" stroke="#e6eaf7" stroke-opacity="0.14"/>
+  <g fill="#e6eaf7" font-family="ui-monospace, monospace" font-size="20" letter-spacing="3">
+    <text x="140" y="150" fill-opacity="0.44">STEP 2 OF 3</text>
+  </g>
+  <g fill="#e6eaf7" font-family="system-ui, sans-serif">
+    <text x="140" y="216" font-size="46" font-weight="700" letter-spacing="-1.4">Where should we send it?</text>
+  </g>
+  <g>
+    <rect x="140" y="272" width="380" height="8" rx="4" fill="#6c8cff"/>
+    <rect x="532" y="272" width="380" height="8" rx="4" fill="#6c8cff" fill-opacity="0.5"/>
+    <rect x="924" y="272" width="380" height="8" rx="4" fill="#e6eaf7" fill-opacity="0.12"/>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="18" letter-spacing="2.4" fill="#e6eaf7" fill-opacity="0.42">
+    <text x="140" y="360">FULL NAME</text>
+    <text x="140" y="484">EMAIL</text>
+    <text x="140" y="608">PHONE</text>
+  </g>
+  <g fill="#070a12" stroke="#e6eaf7" stroke-opacity="0.18">
+    <rect x="140" y="382" width="1164" height="62" rx="6"/>
+    <rect x="140" y="506" width="1164" height="62" rx="6"/>
+    <rect x="140" y="630" width="560" height="62" rx="6"/>
+  </g>
+  <g fill="#e6eaf7" fill-opacity="0.7" font-family="system-ui, sans-serif" font-size="24">
+    <text x="164" y="422">Punnoose Punnen</text>
+    <text x="164" y="546">punnoose@example.dev</text>
+  </g>
+  <rect x="164" y="648" width="2" height="26" fill="#6c8cff"/>
+  <rect x="1064" y="738" width="240" height="58" rx="6" fill="#6c8cff"/>
+  <text x="1184" y="775" text-anchor="middle" font-family="ui-monospace, monospace" font-size="19" letter-spacing="2.6" fill="#070a12">CONTINUE</text>
+  <text x="140" y="775" font-family="ui-monospace, monospace" font-size="18" letter-spacing="1.6" fill="#e6eaf7" fill-opacity="0.34">11 fields on screen &#183; resumable</text>
+</svg>

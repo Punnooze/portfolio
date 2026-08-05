@@ -91,7 +91,7 @@ export function Register() {
       <div className="rg-reg">
         <div className="rg-top">
           <span className="mono">the work</span>
-          <span className="mono">{WORK.length} cases</span>
+          <span className="mono">{WORK.length} projects</span>
         </div>
 
         <div className="rg-rows" ref={rows} onKeyDown={onKey}>
@@ -132,13 +132,13 @@ export function Register() {
         </div>
       </div>
 
-      <article className="rg-case" data-x="article.case">
+      <article className="rg-case" data-x="article.project">
         <div className="rg-band">
           <pre className="rg-plate" ref={band} aria-hidden="true" />
           <div className="rg-head">
             <span className="rg-stamp">
               <span>
-                case {p.n} · <b>{p.id}</b>
+                project {p.n} · <b>{p.id}</b>
               </span>
               <span>
                 {p.year} · {primary(p.stack)} · {p.role}
@@ -149,6 +149,25 @@ export function Register() {
         </div>
 
         <div className="rg-body">
+          {/* TODO(content): placeholder shots live in /public/work, one per plate
+              kind, at the aspect the real screenshots will be delivered in. The
+              ASCII plate stays on the register rows — it is the thumbnail, and it
+              never had to carry a whole project. */}
+          <figure className="rg-shot">
+            {/* plain <img>: next/image would have to be told to optimise SVG
+                (dangerouslyAllowSVG), and these are vector placeholders a few kb
+                each. Swap to next/image with the real raster screenshots. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={p.id}
+              src={`/work/${p.plate}.svg`}
+              alt={`${p.title} — placeholder screenshot`}
+              width={1600}
+              height={900}
+            />
+            <figcaption className="mono">placeholder · screenshot lands here</figcaption>
+          </figure>
+
           <p className="rg-lead">
             <Decode key={p.id} as="b" className="rg-lead-v" ms={420}>
               {p.tiles[0][0]}
@@ -157,6 +176,9 @@ export function Register() {
           </p>
 
           <p className="rg-thesis">{p.thesis}</p>
+          {/* the thesis is the hook; this is the paragraph for whoever stayed. Set
+              dimmer and smaller so the order to read them in is not a guess. */}
+          <p className="rg-detail">{p.detail}</p>
 
           <div className="rg-pair">
             {p.tiles.slice(1).map(([v, l]) => (

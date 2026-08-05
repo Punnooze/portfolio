@@ -645,7 +645,7 @@ export function Vault() {
             ref={caseBox}
             tabIndex={-1}
             role="region"
-            aria-label={`${p.title} — case study`}
+            aria-label={`${p.title} — project`}
           >
             <Case p={p} next={WORK[(idx + 1) % N]} onStep={step} onClose={leave} />
         </div>

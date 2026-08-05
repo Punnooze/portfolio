@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Placeholder screenshot: BFF response shaper">
+  <!-- PLACEHOLDER asset. Literal hex on purpose — stand-in image, not a component. -->
+  <rect width="1600" height="900" fill="#0b0f14"/>
+  <g stroke="#e8edf5" stroke-opacity="0.05">
+    <path d="M0 150.5H1600M0 300.5H1600M0 450.5H1600M0 600.5H1600M0 750.5H1600"/>
+    <path d="M200.5 0V900M600.5 0V900M1000.5 0V900M1400.5 0V900"/>
+  </g>
+  <text x="120" y="120" font-family="ui-monospace, monospace" font-size="19" letter-spacing="3" fill="#e8edf5" fill-opacity="0.42">BEFORE &#183; 7 CALLS PER SCREEN</text>
+  <text x="120" y="516" font-family="ui-monospace, monospace" font-size="19" letter-spacing="3" fill="#f5a524">AFTER &#183; 1 SHAPED RESPONSE</text>
+
+  <!-- before: fan-out from the device -->
+  <rect x="120" y="168" width="180" height="86" rx="10" fill="#121821" stroke="#e8edf5" stroke-opacity="0.2"/>
+  <text x="210" y="218" text-anchor="middle" font-family="ui-monospace, monospace" font-size="17" letter-spacing="1.6" fill="#e8edf5" fill-opacity="0.76">app</text>
+  <g stroke="#e8edf5" stroke-opacity="0.22" fill="none">
+    <path d="M300 211 C420 211 420 92 540 92"/>
+    <path d="M300 211 C420 211 420 152 540 152"/>
+    <path d="M300 211 C420 211 420 211 540 211"/>
+    <path d="M300 211 C420 211 420 270 540 270"/>
+    <path d="M300 211 C420 211 420 330 540 330"/>
+    <path d="M300 211 C420 211 420 390 540 390"/>
+    <path d="M300 211 C420 211 420 450 540 450"/>
+  </g>
+  <g fill="#070a0e" stroke="#e8edf5" stroke-opacity="0.16">
+    <rect x="540" y="66" width="240" height="52" rx="8"/><rect x="540" y="126" width="240" height="52" rx="8"/>
+    <rect x="540" y="185" width="240" height="52" rx="8"/><rect x="540" y="244" width="240" height="52" rx="8"/>
+    <rect x="540" y="304" width="240" height="52" rx="8"/><rect x="540" y="364" width="240" height="52" rx="8"/>
+    <rect x="540" y="424" width="240" height="52" rx="8"/>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="15" letter-spacing="1.4" fill="#e8edf5" fill-opacity="0.5">
+    <text x="562" y="98">/accounts</text><text x="562" y="158">/cards</text><text x="562" y="217">/limits</text>
+    <text x="562" y="276">/txns</text><text x="562" y="336">/offers</text><text x="562" y="396">/kyc</text><text x="562" y="456">/profile</text>
+  </g>
+  <text x="840" y="217" font-family="ui-monospace, monospace" font-size="30" letter-spacing="-0.5" fill="#9a6410">690ms stitching</text>
+  <text x="840" y="252" font-family="ui-monospace, monospace" font-size="16" letter-spacing="1.8" fill="#e8edf5" fill-opacity="0.34">ON DEVICE, BEFORE FIRST PAINT</text>
+
+  <!-- after: one hop -->
+  <rect x="120" y="562" width="180" height="86" rx="10" fill="#121821" stroke="#e8edf5" stroke-opacity="0.2"/>
+  <text x="210" y="612" text-anchor="middle" font-family="ui-monospace, monospace" font-size="17" letter-spacing="1.6" fill="#e8edf5" fill-opacity="0.76">app</text>
+  <path d="M300 605H540" stroke="#f5a524" stroke-width="2"/>
+  <rect x="540" y="562" width="240" height="86" rx="10" fill="#070a0e" stroke="#f5a524" stroke-opacity="0.55"/>
+  <text x="660" y="600" text-anchor="middle" font-family="ui-monospace, monospace" font-size="17" letter-spacing="1.4" fill="#f5a524">nestjs bff</text>
+  <text x="660" y="628" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" letter-spacing="1.4" fill="#e8edf5" fill-opacity="0.4">redis, hot path</text>
+  <g stroke="#e8edf5" stroke-opacity="0.18" fill="none">
+    <path d="M780 605 C860 605 860 560 940 560"/>
+    <path d="M780 605H940"/>
+    <path d="M780 605 C860 605 860 650 940 650"/>
+  </g>
+  <g fill="#070a0e" stroke="#e8edf5" stroke-opacity="0.14">
+    <rect x="940" y="534" width="200" height="52" rx="8"/><rect x="940" y="579" width="200" height="52" rx="8"/><rect x="940" y="624" width="200" height="52" rx="8"/>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="15" letter-spacing="1.4" fill="#e8edf5" fill-opacity="0.46">
+    <text x="962" y="566">core</text><text x="962" y="611">ledger</text><text x="962" y="656">kyc</text>
+  </g>
+  <text x="1200" y="600" font-family="ui-monospace, monospace" font-size="34" letter-spacing="-0.5" fill="#f5a524">&#8722;690ms</text>
+  <text x="1200" y="634" font-family="ui-monospace, monospace" font-size="16" letter-spacing="1.8" fill="#e8edf5" fill-opacity="0.34">FIRST PAINT</text>
+</svg>

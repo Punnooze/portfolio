@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { HANDLE, ROUTES } from '@/lib/site.config'
 import { useSite } from '@/lib/SiteState'
@@ -14,13 +14,6 @@ import './chrome.css'
    — a single threshold flickers under a trackpad resting on it. */
 const OUT = 0.16
 const BACK = 0.1
-
-/* the platform never changes under a live page, so there is nothing to subscribe
-   to. navigator.platform is deprecated-but-universal; the UA is the fallback. */
-const NOSUB = () => () => {}
-const blank = () => ''
-const readHotkey = () =>
-  /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K'
 
 export function TopBar() {
   const path = usePathname()
@@ -79,12 +72,6 @@ export function TopBar() {
     return () => ro.disconnect()
   }, [phase])
 
-  /* Menu.tsx already accepts metaKey OR ctrlKey, so this is only the label. The
-     server has no platform and guessing one is a hydration mismatch, hence the
-     empty server snapshot — useSyncExternalStore is the sanctioned way to read a
-     client-only value without a setState-in-effect. */
-  const hotkey = useSyncExternalStore(NOSUB, readHotkey, blank)
-
   if (phase !== 'ready') return null
 
   const nav = ROUTES.filter((r) => r.path !== '/')
@@ -130,15 +117,15 @@ export function TopBar() {
         <InspectToggle />
         <span className="barmenu">
           <span className="crumbin" ref={menu}>
+            {/* the shortcut label is gone: ⌘K still opens the menu (Menu.tsx owns
+                that), but printing the key next to the icon made the control two
+                things wide and neither of them looked like a button */}
             <button className="menulink" onClick={() => setMenuOpen(true)} aria-label="Open menu">
               <span className="burger" aria-hidden>
                 <i />
                 <i />
                 <i />
               </span>
-              {/* empty until the platform is known — printing ⌘ then swapping it
-                  for Ctrl is a worse first frame than printing nothing */}
-              <kbd>{hotkey}</kbd>
             </button>
           </span>
         </span>

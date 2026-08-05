@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
+import { Bricolage_Grotesque } from 'next/font/google'
 import { SiteState } from '@/lib/SiteState'
 import { Cursor } from '@/components/chrome/Cursor'
 import { RouteWipe } from '@/components/chrome/RouteWipe'
@@ -12,6 +13,15 @@ import { Terminal } from '@/components/sequence/Terminal'
 import { Wipe } from '@/components/sequence/Wipe'
 import { HOST, ME } from '@/lib/site.config'
 import './globals.css'
+
+/* the display voice. Geist is the body face; every headline-scale line runs on
+   this instead, so the page stops reading as system sans. Variable weight is
+   required — the hero animates it per letter. */
+const display = Bricolage_Grotesque({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-display',
+})
 
 export const metadata: Metadata = {
   title: `${ME.name} — ${ME.role}`,
@@ -33,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable}`}
       // NoFlash mutates these before React hydrates — that is the point of it
       suppressHydrationWarning
     >

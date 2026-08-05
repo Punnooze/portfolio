@@ -12,7 +12,7 @@ const SCRAMBLE = '▓▒░#@%&*+=-/\\'
 
 const META: Record<string, [string, string][]> = {
   index: [['sections', '4'], ['reading time', '40s']],
-  work: [['projects', '4'], ['case studies', '4']],
+  work: [['projects', '4'], ['shipped', '2025—26']],
   experience: [['roles', '3'], ['since', '2023']],
   about: [['ascii', '52×45'], ['photo', 'placeholder']],
   contact: [['form', 'yes'], ['reply', 'same day']],
@@ -153,8 +153,6 @@ export function Menu() {
               key={r.path}
               ref={(el) => { items.current[i] = el }}
               className="mitem"
-              // the one destination the whole site is for, coloured as such
-              data-cta={r.path === '/contact' || undefined}
               aria-current={r.path === path}
               onPointerEnter={() => setPicked(i)}
               onFocus={() => setPicked(i)}

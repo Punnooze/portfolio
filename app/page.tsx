@@ -19,7 +19,7 @@ export default function Index() {
       <Stats />
       <Console />
       <div className="rail pb-16">
-        <Close line="That is the shell. The work it was built to carry is four case studies away.">
+        <Close line="That is the shell. The work it was built to carry is four projects away.">
           <a className="ghost" href="/work">
             the work →
           </a>

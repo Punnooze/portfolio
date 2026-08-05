@@ -64,7 +64,7 @@ export default function About() {
           </div>
         </div>
 
-        <Close line="That is the quiet half. The loud half is four case studies and a shell you can type into.">
+        <Close line="That is the quiet half. The loud half is four projects and a shell you can type into.">
           <a className="ghost" href="/work">
             the work →
           </a>

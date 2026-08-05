@@ -166,41 +166,38 @@
   color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-/* the burger carries the affordance, so nothing here is boxed or filled — a chip
-   inside the pill is a second ring inside the bar's own stroke */
+/*
+ * Bare icon, no box: every framing tried here — grey chip, accent outline —
+ * fought the bar's own stroke. The 34px square is hit area only, so the control
+ * is still a comfortable target while nothing but the rules is painted.
+ */
 .menulink {
   appearance: none;
-  background: none;
-  border: 0;
-  padding: 8px 0 8px 12px;
-  margin-block: -8px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   cursor: pointer;
-  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--bone) 62%, transparent);
+  justify-content: flex-end;
+  border: 0;
+  background: none;
+  color: var(--accent);
   /* repeats the fold transition above — this block wins, so dropping opacity
      here would kill the fold's fade */
-  transition: opacity 0.18s linear, color 0.2s;
+  transition: opacity 0.18s linear;
 }
-.burger { display: flex; flex-direction: column; gap: 4px; }
-.burger i { display: block; width: 17px; height: 1.5px; background: var(--bone); transition: width 0.3s, background 0.2s; }
+.burger { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.burger i {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  background: var(--accent);
+  transition: width 0.3s, background 0.2s;
+}
 /* middle rule retracts — the same fold gesture the route list uses */
 .menulink:hover .burger i:nth-child(2) { width: 10px; }
-.menulink:hover .burger i { background: var(--accent); }
-.menulink:hover { color: var(--accent); }
-.menulink kbd {
-  font: inherit;
-  /* reserved even while empty, so learning the platform does not shift the bar */
-  min-width: 4ch;
-  text-align: right;
-  color: color-mix(in srgb, var(--bone) 26%, transparent);
-}
-.menulink:hover kbd { color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.menulink:hover .burger i { background: color-mix(in srgb, var(--accent) 78%, var(--bone)); }
 
 @media (max-width: 760px) {
   /* the full path does not fit a phone bar; the menu carries it there, so only
@@ -323,12 +320,6 @@
 .mitem:focus-visible .w {
   color: var(--bone);
   transform: translateX(14px);
-}
-
-/* contact is the point of the site, so it is already lit before you hover it —
-   dimmer than the you-are-here accent, which still has to win */
-.mitem[data-cta] .w {
-  color: color-mix(in srgb, var(--accent) 62%, transparent);
 }
 
 /* the route you are actually on = accent and a marker, and it does not move */

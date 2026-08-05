@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Placeholder screenshot: this portfolio">
+  <!-- PLACEHOLDER asset. Literal hex on purpose — stand-in image, not a component. -->
+  <rect width="1600" height="900" fill="#0a0705"/>
+  <g font-family="ui-monospace, monospace" font-size="13" fill="#d9532b" fill-opacity="0.2">
+    <text x="40" y="60">0 1 # % / \ 1 0 &#183; = + * @ 1 0 # % \ / : - = 0 1 # % @ / \ 1 0 = + * # % 0 1 \ / &#183; : 1 0 # @ % + = 1 0</text>
+    <text x="40" y="860">1 0 &#183; : - = + * # % @ / \ 0 1 # % @ = + 1 0 \ / : &#183; # % 0 1 = + * @ / \ 1 0 # % : - 0 1 + = # @ % 1 0</text>
+  </g>
+  <rect x="112" y="96" width="1376" height="708" rx="12" fill="#100a07" stroke="#f0e7da" stroke-opacity="0.16"/>
+  <rect x="112" y="96" width="1376" height="52" rx="12" fill="#160e09"/>
+  <path d="M112 148h1376" stroke="#f0e7da" stroke-opacity="0.12"/>
+  <g><circle cx="148" cy="122" r="7" fill="#8c3a22"/><circle cx="172" cy="122" r="7" fill="#d9532b"/><circle cx="196" cy="122" r="7" fill="#b9afa2"/></g>
+  <text x="228" y="128" font-family="ui-monospace, monospace" font-size="16" letter-spacing="1.4" fill="#f0e7da" fill-opacity="0.44">visitor@punnoose.dev &#8212; boot</text>
+  <g font-family="ui-monospace, monospace" font-size="19">
+    <text x="152" y="204" fill="#b9afa2">ok</text><text x="200" y="204" fill="#f0e7da" fill-opacity="0.82">gpu <tspan fill="#f0e7da">apple m2</tspan> &#183; <tspan fill="#f0e7da">8</tspan> threads</text>
+    <text x="152" y="242" fill="#b9afa2">ok</text><text x="200" y="242" fill="#f0e7da" fill-opacity="0.82">faces decoded <tspan fill="#f0e7da">31.4ms</tspan> &#183; geist sans + mono</text>
+    <text x="152" y="280" fill="#b9afa2">ok</text><text x="200" y="280" fill="#f0e7da" fill-opacity="0.82">dom <tspan fill="#f0e7da">1284</tspan> nodes &#183; viewport <tspan fill="#f0e7da">1512&#215;864</tspan></text>
+    <text x="152" y="318" fill="#b9afa2">ok</text><text x="200" y="318" fill="#f0e7da" fill-opacity="0.82">palette <tspan fill="#d9532b">ember</tspan> &#183; tokens applied</text>
+    <text x="152" y="356" fill="#d9532b">warn</text><text x="216" y="356" fill="#f0e7da" fill-opacity="0.52">flutter island deferred until visible</text>
+    <text x="152" y="394" fill="#b9afa2">ok</text><text x="200" y="394" fill="#f0e7da" fill-opacity="0.82">first paint <tspan fill="#f0e7da">412ms</tspan></text>
+    <text x="152" y="432" fill="#b9afa2">ok</text><text x="200" y="432" fill="#f0e7da" fill-opacity="0.82">build ready</text>
+  </g>
+  <!-- the block wordmark, the way the loader prints it -->
+  <g font-family="ui-monospace, monospace" font-size="17" fill="#d9532b" fill-opacity="0.85" letter-spacing="0">
+    <text x="152" y="510">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9559;   &#9608;&#9608;&#9559;   &#9608;&#9608;&#9559; &#9608;&#9608;&#9608;&#9559;   &#9608;&#9608;&#9559;</text>
+    <text x="152" y="532">&#9608;&#9608;&#9556;&#9552;&#9552;&#9608;&#9608;&#9559;  &#9608;&#9608;&#9553;   &#9608;&#9608;&#9553; &#9608;&#9608;&#9608;&#9608;&#9559;  &#9608;&#9608;&#9553;</text>
+    <text x="152" y="554">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9556;&#9565;  &#9608;&#9608;&#9553;   &#9608;&#9608;&#9553; &#9608;&#9608;&#9556;&#9608;&#9608;&#9559; &#9608;&#9608;&#9553;</text>
+    <text x="152" y="576">&#9608;&#9608;&#9556;&#9552;&#9552;&#9552;&#9565;   &#9608;&#9608;&#9553;   &#9608;&#9608;&#9553; &#9608;&#9608;&#9553;&#9562;&#9608;&#9608;&#9559;&#9608;&#9608;&#9553;</text>
+    <text x="152" y="598">&#9608;&#9608;&#9553;       &#9562;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9556;&#9565; &#9608;&#9608;&#9553; &#9562;&#9608;&#9608;&#9608;&#9608;&#9553;</text>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="17" fill="#f0e7da" fill-opacity="0.5">
+    <text x="620" y="510">host   punnoose.dev</text>
+    <text x="620" y="532">user   punnoose punnen &#183; sde 1</text>
+    <text x="620" y="554">shell  zsh &#183; attached since boot</text>
+    <text x="620" y="576">stack  react &#183; next &#183; flutter &#183; nest</text>
+    <text x="620" y="598">routes /  /work  /experience  /about</text>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="19">
+    <text x="152" y="676" fill="#f0e7da" fill-opacity="0.5">visitor@<tspan fill="#d9532b">punnoose.dev</tspan>:~$ <tspan fill="#f0e7da">whoami</tspan></text>
+    <text x="152" y="714" fill="#f0e7da" fill-opacity="0.7">punnoose punnen &#183; sde 1 &#183; frontend engineer</text>
+    <text x="152" y="752" fill="#f0e7da" fill-opacity="0.5">visitor@<tspan fill="#d9532b">punnoose.dev</tspan>:~$ </text>
+  </g>
+  <rect x="470" y="736" width="11" height="22" fill="#d9532b"/>
+</svg>
