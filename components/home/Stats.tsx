@@ -5,13 +5,16 @@ import { Decode } from '@/components/common/Decode'
 import { useReducedMotion, useTouch } from '@/lib/SiteState'
 import './home.css'
 
-// TODO(content): replace every figure here with a real one before launch
-const SERIES = [3, 5, 4, 8, 6, 9, 7, 11, 9, 14, 12, 10, 15, 13, 18, 16, 14, 19, 17, 21, 18, 23, 20, 24]
+// TODO(content): replace every figure here with a real one before launch —
+// the sparkline is done, it comes from GitHub (lib/github.ts). The counters below
+// are still invented.
+
 const STACK = ['react', 'next', 'typescript', 'flutter', 'riverpod', 'nest', 'postgres', 'gsap']
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
-export function Stats() {
+export function Stats({ series }: { series?: number[] | null }) {
+  const SERIES = series?.length ? series : null
   const reduce = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
   const [counted, setCounted] = useState(reduce)
@@ -55,10 +58,12 @@ export function Stats() {
 
   const W = 600
   const H = 92
-  const max = Math.max(...SERIES)
-  const shown = Math.max(2, Math.round(SERIES.length * k))
-  const pts = SERIES.slice(0, shown).map(
-    (v, i) => [(i / (SERIES.length - 1)) * W, H - (v / max) * (H - 10) - 5] as const,
+  // no series means GitHub did not answer, or there is nothing in the window.
+  // The cell says so rather than drawing an invented curve.
+  const max = SERIES ? Math.max(...SERIES, 1) : 1
+  const shown = SERIES ? Math.max(2, Math.round(SERIES.length * k)) : 0
+  const pts = (SERIES ?? []).slice(0, shown).map(
+    (v, i) => [(i / ((SERIES?.length ?? 2) - 1)) * W, H - (v / max) * (H - 10) - 5] as const,
   )
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
   const last = pts[pts.length - 1]
@@ -80,12 +85,16 @@ export function Stats() {
           </p>
         </Cell>
 
-        <Cell className="b-spark" label="commits / week · last 24 weeks">
-          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-            <path className="f" d={`${d} L${last[0].toFixed(1)} ${H} L0 ${H} Z`} />
-            <path className="l" d={d} />
-            <circle r="3.5" cx={last[0]} cy={last[1]} style={{ opacity: k > 0.04 ? 1 : 0 }} />
-          </svg>
+        <Cell className="b-spark" label={`commits · this site · ${SERIES?.length ?? 0} days`}>
+          {last ? (
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+              <path className="f" d={`${d} L${last[0].toFixed(1)} ${H} L0 ${H} Z`} />
+              <path className="l" d={d} />
+              <circle r="3.5" cx={last[0]} cy={last[1]} style={{ opacity: k > 0.04 ? 1 : 0 }} />
+            </svg>
+          ) : (
+            <p className="b-note">no pushes in the window — github had nothing to draw</p>
+          )}
         </Cell>
 
         <Cell label="releases shipped">

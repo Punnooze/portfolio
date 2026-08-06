@@ -231,6 +231,35 @@ Where each decision landed:
 | Console to ~500px | `home.css` `.term` is `clamp(380px, 52vh, 500px)` |
 | `/about` xs marquee | cut |
 
+## ✅ Built — real data, and one cut (Aug 2026)
+
+Started as "make the OS metaphor go further" and ended somewhere more useful.
+The console on `/` already had fourteen working commands driving the router, the
+dial and the inspect layer, so the pass extracted that table and gave it more to
+say — then **cut the global drop-down shell it was extracted for**.
+
+| Thing | Where |
+|---|---|
+| **One command table** | `lib/shell.tsx` — `useShell()` owns the commands, history, tab-complete and the input bindings. `Console.tsx` and `app/not-found.tsx` both call it |
+| **`git log`, live** | Real commits from `api.github.com` **from the browser** — it sends `Access-Control-Allow-Origin: *`, so no server, no token, and the 60/hr limit is per visitor. A command you typed should return what is true now. Closes with "you are reading the thing these commits built" |
+| **Last commit in the strip** | The opposite trade, deliberately: `lib/github.ts` on the **server** with `next: { revalidate: 1800 }`, passed down from the layout. Two GitHub requests an hour for the whole site, all routes still static (ISR), and the strip's `TODO(content)` is gone |
+| **`man <project>`** | Reads `lib/work.ts` — a case is readable without leaving the prompt, and there is still only one copy of the copy |
+| **`curl punnoose.dev`** | `proxy.ts` (Next 16's rename of `middleware`) rewrites terminal user-agents to `app/txt/route.ts` — the résumé in ANSI, no JS, no layout. Matcher is `/` only. The site has a surface that is not a web page, and it costs the visitor nothing to discover because they were already in a terminal |
+| **404 is a prompt** | `app/not-found.tsx` — a bad URL is a command that did not resolve, answered by a live shell instead of an apology |
+
+**Cut: the global drop-down shell** (` from any route, hint chip above the strip).
+Built, working, and removed the same day. Two reasons, both worth keeping written
+down: a shell you need a keystroke to find is a toy for the visitors who were
+going to like the site anyway, and docked open it read as a slab of empty black
+hanging over the page. What survived is the half that needs no discovery. Do not
+rebuild it because the commands are "already there" — the commands are the cheap
+part, the affordance was the problem.
+
+Also learned there: `useSearchParams()` in a client component on a prerendered
+route puts the Suspense fallback into the HTML, so the server ships nothing and
+the client ships the component — a hydration mismatch. Read `location` in an
+effect instead.
+
 ## ❓ Open decisions
 
 - **/work is settled** — the register. Ten treatments were prototyped across three artifacts,
@@ -240,7 +269,8 @@ Where each decision landed:
   `Vault.tsx` / `vault.css` get deleted or stay as a reference, and whether the plate band earns
   its place on a phone at all — it is hidden below 620px today, because the stamp wraps to two
   lines and the glyph rows end up behind the words.
-- Whether the OS metaphor goes further still (file tree, draggable windows) now that landing, loader and console are all shell-based.
+- ~~Whether the OS metaphor goes further still~~ **answered, negatively.** It goes as far as the landing, the loader, the console and `curl` — and no further. The global shell was the test and it failed; see the cut above. The metaphor is the site's voice, not its navigation.
+- **The work cannot be shown.** Three of the four cases are employer work under NDA — no screenshots, no live product, ever. The 16:9 figure slot in the register therefore cannot hold a screenshot and must hold something drawn. This is the biggest open item on the site.
 - Which route transition: blueprint draw / slat wipe / shared element / mask reveal. Prototype uses **slat wipe** as placeholder.
 - Where the real 3D lives now that the abstract heroes are out.
 - Whether Calm/Chaos survives, now that glitch text is the liked part.

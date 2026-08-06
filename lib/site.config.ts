@@ -25,6 +25,13 @@ export const ME = {
 /** the wordmark: punnoose.punnen */
 export const HANDLE = 'punnoose.punnen'
 
+/**
+ * The repo this site is built from. `git log` in the shell reads it live from
+ * api.github.com, so this is the one place the site knows its own name — point
+ * it somewhere else and the command follows.
+ */
+export const GH = { user: 'Punnooze', repo: 'portfolio' } as const
+
 export const ROUTES = [
   { path: '/', label: 'index', sub: 'the name, the numbers, the shell' },
   { path: '/work', label: 'work', sub: 'four things worth explaining' },

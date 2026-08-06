@@ -13,6 +13,7 @@ import { StatusStrip } from '@/components/chrome/StatusStrip'
 import { Terminal } from '@/components/sequence/Terminal'
 import { Wipe } from '@/components/sequence/Wipe'
 import { HOST, ME } from '@/lib/site.config'
+import { lastCommit } from '@/lib/github'
 import './globals.css'
 
 /* the display voice. Geist is the body face; every headline-scale line runs on
@@ -40,7 +41,11 @@ export const viewport: Viewport = {
   themeColor: '#0a0705',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // cached for 30 minutes at the data layer, so this costs one GitHub request
+  // per half hour for the whole site — see lib/github.ts
+  const commit = await lastCommit()
+
   return (
     <html
       lang="en"
@@ -58,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Menu />
             <SmoothScroll />
             <main>{children}</main>
-            <StatusStrip />
+            <StatusStrip commit={commit} />
             <Cursor />
           </RouteWipe>
         </SiteState>
