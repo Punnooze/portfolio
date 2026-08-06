@@ -3,8 +3,11 @@ import { Marquee } from '@/components/home/Marquee'
 import { Stats } from '@/components/home/Stats'
 import { Console } from '@/components/home/Console'
 import { Close } from '@/components/common/Close'
+import { commitDays } from '@/lib/github'
 
-export default function Index() {
+export default async function Index() {
+  const series = await commitDays()
+
   return (
     <>
       <Hero />
@@ -16,10 +19,10 @@ export default function Index() {
           { text: 'punnoose punnen · sde 1 · frontend ·', seconds: 24 },
         ]}
       />
-      <Stats />
+      <Stats series={series} />
       <Console />
       <div className="rail pb-16">
-        <Close line="That is the shell. The work it was built to carry is four case studies away.">
+        <Close line="That is the shell. The work it was built to carry is four projects away.">
           <a className="ghost" href="/work">
             the work →
           </a>

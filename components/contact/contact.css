@@ -7,7 +7,7 @@
   position: relative;
   z-index: 1;
   overflow: hidden;
-  margin-top: 26px;
+  margin-top: 14px;
 }
 
 /* form on the left, the pit keeps the right — the pit needs the width more than
@@ -17,6 +17,12 @@
   grid-template-columns: minmax(280px, 400px) 1fr;
   gap: clamp(24px, 4vw, 56px);
   align-items: end;
+}
+/* the pit is taller than the form, and bottom-aligning both left ~150px of dead
+   air between the address and the first field. The form starts at the top of the
+   row instead; the slack moves to the pit's own floor, where the wordmark is. */
+.footgrid > .cwin {
+  align-self: start;
 }
 /*
  * The wordmark and the pit occupy one cell rather than the pit being dragged back

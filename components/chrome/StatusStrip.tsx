@@ -12,24 +12,29 @@ import './chrome.css'
  * The © rides in the rotation: it was the only thing the deleted footer carried
  * that a site legally wants on every page, and one strip is a cheaper home for
  * it than a whole band of furniture.
- * TODO(content): wire to a cached edge route — GitHub last commit, WakaTime.
+ * The commit is real: the layout reads it from GitHub through Next's data cache
+ * (lib/github.ts) and hands it down, so the strip is the site reporting its own
+ * last change rather than a sentence somebody typed once and stopped updating.
  */
-const ITEMS = [
+const items = (commit: { sha: string; msg: string } | null) => [
   'now <b>building this portfolio</b>',
-  'last commit <i>feat(marquee): measured seamless loop</i>',
+  commit
+    ? `last commit <i>${commit.msg}</i> <b>${commit.sha}</b>`
+    : 'stack <b>next · flutter · nest</b>',
   'stack <b>next · flutter · nest</b>',
   'shipping <i>web and mobile</i>',
   `© 2026 <b>${HANDLE}</b>`,
 ]
 
-export function StatusStrip() {
+export function StatusStrip({ commit }: { commit?: { sha: string; msg: string } | null }) {
   const { phase } = useSite()
   // gate before the measuring component mounts, never inside it
   if (phase !== 'ready') return null
-  return <Strip />
+  return <Strip commit={commit ?? null} />
 }
 
-function Strip() {
+function Strip({ commit }: { commit: { sha: string; msg: string } | null }) {
+  const ITEMS = items(commit)
   const [slid, setSlid] = useState(false)
   const up = slid
   const { host, seg, copies } = useSeamless(null)

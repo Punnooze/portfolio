@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CELL_RATIO, imageToGlyphs, loadImage, rowsFor } from '@/lib/ascii'
 import { useReducedMotion, useTouch } from '@/lib/SiteState'
-import { ASCII_EVENT } from './Console'
+import { ASCII_EVENT } from '@/lib/shell'
 import './portrait.css'
 
 const SRC = '/me.webp'

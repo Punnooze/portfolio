@@ -42,6 +42,7 @@
   /* set by next/font in layout.tsx */
   --sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display: var(--font-display), var(--sans);
 
   /* brackets sit inside the box, so a section's bottom marks never land on the
      next section's top marks and read as one doubled line */
@@ -158,6 +159,22 @@ button {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--void);
+}
+
+/* ═══ display voice ═══
+   One face on every headline-scale line, wherever it lives. Kept as a single
+   list rather than a font-family line in eight scoped files, and deliberately
+   excluding the figures (.b-num, .rg-lead-v, .rg-pair b) — those want Geist's
+   tabular numerals more than they want character. */
+.heroName,
+h2.big,
+.close-t,
+.footbig,
+#menu .mghost span,
+.mitem .w,
+.rg-title,
+.job h3 {
+  font-family: var(--display);
 }
 
 h2.big {

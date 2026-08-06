@@ -25,7 +25,7 @@ export default function Contact() {
 
       {/* the address in the clear, above the form: the one route to me that needs
           no javascript and no trust in my inbox plumbing */}
-      <p className="mb-9">
+      <p className="mb-0">
         <a className="bigmail" href={`mailto:${ME.email}`}>
           {ME.email}
         </a>

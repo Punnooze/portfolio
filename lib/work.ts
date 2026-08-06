@@ -23,6 +23,12 @@ export type Project = {
   /** the one sentence someone reads before deciding to read the rest */
   thesis: string
   /**
+   * Two or three sentences under the thesis, for the reader who did decide to
+   * stay: what the constraint actually was and what the work traded away. It sits
+   * above the fold, so it stays short enough that the diff is still the detail.
+   */
+  detail: string
+  /**
    * Exactly three. `tiles[0]` is the lead — the one number that moved — and it is
    * the figure the register row and the display-scale line in the case both read,
    * so the strongest one has to be first.
@@ -46,6 +52,8 @@ const ALL: Project[] = [
     role: 'led frontend',
     thesis:
       'Sign-up was a single 41-field form that lost people at KYC. It became a three-step machine you can leave and come back to.',
+    detail:
+      'The drop-off was not spread evenly — it clustered at the identity step, where people hit a document upload before they had any reason to trust the product. Modelling the funnel as an explicit state machine meant progress could be persisted server-side and resumed on any device, so an abandoned session was recoverable rather than lost. Deferring KYC to post-approval was the contentious part: it needed compliance sign-off, and it is the change that moved the number.',
     tiles: [
       ['−34%', 'drop-off'],
       ['6 → 3', 'steps'],
@@ -73,6 +81,8 @@ const ALL: Project[] = [
     role: 'frontend',
     thesis:
       'Every card toggle round-tripped to the network, so the feature failed exactly where people use it — on a moving train.',
+    detail:
+      'Freeze, limits and channel switches are the controls people reach for in a hurry, usually on a bad connection, and every one of them blocked on a request before the UI would move. Reads now come from a local Hive snapshot and writes apply optimistically against a queue that replays on reconnect, with conflicts resolved server-authoritatively rather than by last-write. The honest cost is a window where the phone shows a state the backend has not confirmed, so the UI says so instead of pretending.',
     tiles: [
       ['0', 'blocking reads'],
       ['14', 'components'],
@@ -100,6 +110,8 @@ const ALL: Project[] = [
     role: 'backend for frontend',
     thesis:
       'The app was assembling seven endpoints on the device. The shaping moved to one service and the phone stopped doing joins.',
+    detail:
+      'Each screen fanned out to the services that happened to own its data, then stitched the results in Dart — so the slowest call set the pace and a cheap phone paid for the joining twice, once in latency and once in frames. One shaped response per screen moved that work to a Nest service with Redis on the hot path, where the fan-out is parallel and the result is cacheable. It buys speed at the cost of coupling: the BFF now has to change whenever a screen does, which is a deliberate trade and not a free one.',
     tiles: [
       ['−690ms', 'first paint'],
       ['7 → 1', 'calls per screen'],
@@ -125,6 +137,8 @@ const ALL: Project[] = [
     role: 'all of it',
     thesis:
       'A CV nobody opens, rebuilt as a machine you boot. Every number in the loader is measured at runtime, because developers check.',
+    detail:
+      'The premise is that the artefact should demonstrate the skill rather than list it, so the boot log reads real Performance API entries, the ASCII field is a character buffer churned on a frame budget, and the palette is seven CSS custom properties an exposure dial rewrites at runtime — no theme classes, no second stylesheet. Nothing here is a 3D library or a scroll framework; it is Canvas, GSAP and attribute selectors, which is also why it stays under a second on a cold load. The hard part was restraint: every effect had to survive someone opening devtools and finding an invented number.',
     tiles: [
       ['0', '3D libraries'],
       ['4', 'routes'],
@@ -157,6 +171,8 @@ const ALL: Project[] = [
     role: 'backend',
     thesis:
       'Failed collections were retried by a cron that did not know why they failed, so the same dead mandate was hit forty times a month.',
+    detail:
+      'A bank timeout and a revoked mandate are not the same failure, but a fixed-interval cron treats them identically and keeps paying for the second one. Classifying the failure first means each class gets its own backoff and its own ceiling, and terminal classes leave the queue instead of circling it.',
     tiles: [
       ['−61%', 'wasted retries'],
       ['9', 'failure classes'],
@@ -183,6 +199,8 @@ const ALL: Project[] = [
     role: 'maintainer',
     thesis:
       'Four squads had four button widgets and none of them matched the file in Figma. One package now owns the primitives and the tokens.',
+    detail:
+      'Forking a widget is always the cheaper choice in the moment, which is why every squad had made it, and why the drift showed up as four slightly different disabled states. Generating tokens from Figma and failing the build on a raw hex made the shared path the path of least resistance rather than a convention nobody enforced.',
     tiles: [
       ['38', 'components'],
       ['4 → 1', 'button implementations'],
@@ -209,6 +227,8 @@ const ALL: Project[] = [
     role: 'frontend',
     thesis:
       'People could see every transaction and understand none of them. Categorised spend, drawn on the client so it stays interactive.',
+    detail:
+      'Four thousand rows is a complete answer to a question nobody asked; the question is where the money went this month. Rolling the buckets up once in the BFF and drawing them to canvas keeps the scrub interactive inside a frame budget, which a server-rendered image can never be.',
     tiles: [
       ['12mo', 'of history'],
       ['<16ms', 'frame budget'],
@@ -235,6 +255,8 @@ const ALL: Project[] = [
     role: 'frontend',
     thesis:
       'Half the uploaded IDs were unreadable, so verification bounced them days later. The check moved onto the device, before the upload.',
+    detail:
+      'The failure was always the same shape — glare, a cropped corner, a blurred frame — and it was detectable at capture time, but the only thing telling anyone was a rejection email two days later. Live edge detection and an auto-shutter that refuses a bad frame turn a two-day loop into a two-second one.',
     tiles: [
       ['−48%', 'rejected uploads'],
       ['on-device', 'edge + glare check'],
@@ -261,6 +283,8 @@ const ALL: Project[] = [
     role: 'full stack',
     thesis:
       'Six services each sent their own push, at their own time, with their own copy. One service now owns delivery, quiet hours and history.',
+    detail:
+      'When every producer owns its own delivery, nobody owns the total: no dedupe, no quiet hours, and a customer getting three notifications about one event at 2am. A single delivery service with templates and preferences behind it makes those guarantees expressible in one place, and the in-app inbox reads the same records rather than a second copy.',
     tiles: [
       ['6 → 1', 'senders'],
       ['22:00', 'quiet hours honoured'],
